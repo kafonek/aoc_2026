@@ -44,7 +44,8 @@ data models, and measured runtime using effectively the same algorithm.
   extract helpers only when repetition justifies them.
 - Python is a non-packaged uv project configured in root `pyproject.toml`.
 - `just run dayNN` runs both languages; `just bench dayNN` compares release Rust
-  and Python with matching-output checks. These are the only just recipes.
+  and Python using Hyperfine, checking matching output before timing. These are
+  the only just recipes; keep commands in the justfile rather than a custom runner.
 - Day 00 defaults to its example; puzzle days default to their local `data.txt`.
 - Teaching notes explain decomposition, language concepts, and tradeoffs.
   Link to puzzles instead of copying statements.

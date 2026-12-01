@@ -15,10 +15,12 @@ performance comparisons use the same underlying approach.
 - [just](https://just.systems/man/en/packages.html): runs the two recipes in our
   `justfile`. For example, use `brew install just` on macOS or `cargo install just`
   after installing Rust. The linked guide covers other platforms.
+- [Hyperfine](https://github.com/sharkdp/hyperfine#installation): benchmarks the
+  two programs. Install with `brew install hyperfine` or `cargo install hyperfine --locked`.
 
 Run `uv sync` from the repository root to create `.venv` from `uv.lock`.
 There are no third-party Python or Rust dependencies yet. The just recipes use
-POSIX shell syntax; on Windows, use WSL for the commands below.
+Bash; on Windows, use WSL.
 
 ## The first lesson: a place for everything
 
@@ -30,7 +32,6 @@ aoc_2026/
   uv.lock                 Python dependency lockfile
   justfile                Two commands: run and bench
   AGENTS.md               Teaching and implementation guidance (AGENT.md links here)
-  scripts/run.py          Runs both languages and measures whole-program runtime
   src/
     lib.rs                Small shared Rust utilities
     day_00/
@@ -69,8 +70,7 @@ just run day00
 just run day00 src/day_00/example.txt
 ```
 
-Both print `Part 1: 6` and `Part 2: 2`. The runner also checks that their output
-matches. Day 00 defaults to `example.txt`; future days default to their local
+Both print `Part 1: 6` and `Part 2: 2`. Day 00 defaults to `example.txt`; future days default to their local
 `data.txt`. An explicit input path overrides the default.
 
 You can run either language directly, without just:
@@ -90,16 +90,20 @@ just bench day00
 just bench day00 src/day_00/example.txt 20
 ```
 
-The default is 10 measured runs per language after one warm-up each. The command
-builds Rust in release mode before timing and checks matching output before
-and during measurement. It alternates execution order and reports median,
-minimum, and maximum wall-clock time, language versions, machine information,
-and input size.
+The recipe builds release Rust and prepares the uv environment, then checks
+that both programs print matching answers. Hyperfine performs three warm-up
+runs followed by 10 measured runs per language (or the count you provide),
+reporting timing statistics and a relative comparison.
 
 These are **whole-program timings**: process startup, file reading, parsing,
-solving both parts, and captured output are included. Rust compilation, uv
-startup, and environment setup are excluded. The Python process uses the uv
-project's interpreter directly during measurement.
+and solving both parts are included. Hyperfine discards program output during
+measurement and corrects for the intermediate Bash shell's startup time.
+Compilation, uv startup, and environment setup are outside the measured commands.
+The Python command uses the uv project's interpreter directly. The Rust build
+explicitly uses `target/` so its executable has a predictable location.
+
+When sharing results, include the input size, machine details, `rustc --version`,
+and `uv run python --version` alongside Hyperfine's report.
 
 Tiny examples mostly measure overhead. Use meaningful input sizes and matching
 algorithms before drawing conclusions about language performance. There is no
