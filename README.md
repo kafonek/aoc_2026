@@ -100,8 +100,8 @@ and the default input is that day's sample.
 
 Explicit commands are easiest to follow in examples and copy into a chat.
 Environment variables are useful when repeating commands for the same day or
-input. The benchmark also exports them internally so Hyperfine can safely
-reuse paths containing spaces in its shell commands.
+input. The benchmark quotes command arguments so paths containing spaces or
+quotes work when Hyperfine launches the executables directly.
 
 ## Opt-in tracing
 
@@ -161,7 +161,8 @@ Hyperfine reports whole-process wall time and, in Hyperfine 2.0+, memory usage.
 Time includes startup, imports, reading, parsing, solving, printing, and shutdown.
 Memory includes the language runtime as well as the solution's data structures.
 Neither measurement isolates parsing or solving. Compilation and uv setup are
-excluded, and Hyperfine corrects for the intermediate Bash shell's startup time.
+excluded. Hyperfine uses `--shell=none`, so no intermediate shell is launched
+for each measurement. The just recipe itself still uses Bash for setup.
 
 Use `just run` to inspect answers before benchmarking. Neither recipe compares
 answers automatically. Hyperfine discards program output during its measurements.

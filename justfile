@@ -24,13 +24,18 @@ bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "
     # Always disable span recording/export during benchmarks.
     export AOC_TRACE=0
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
-    # Export paths so Hyperfine's child shells can reuse them safely.
-    export AOC_DAY="$1" AOC_INPUT="$2"
-    export AOC_MODULE="src.day_${1#day}.solve"
+    day="$1"
+    input="$2"
+    module="src.day_${day#day}.solve"
     # Build and locate Python before timing; benchmark the executables directly.
-    cargo build --release --target-dir target --bin "$AOC_DAY"
-    AOC_PYTHON=$(uv run python -c 'import sys; print(sys.executable)')
-    export AOC_PYTHON
-    hyperfine --shell=bash --warmup 3 --runs "$3" \
-        --command-name Rust '"target/release/$AOC_DAY" "$AOC_INPUT"' \
-        --command-name Python '"$AOC_PYTHON" -m "$AOC_MODULE" "$AOC_INPUT"'
+    cargo build --release --target-dir target --bin "$day"
+    python=$(uv run python -c 'import sys; print(sys.executable)')
+    # Hyperfine parses command strings even without a shell. Preserve spaces/quotes.
+    quote_command() {
+        "$python" -c 'import shlex, sys; print(shlex.join(sys.argv[1:]))' "$@"
+    }
+    rust_command=$(quote_command "target/release/$day" "$input")
+    python_command=$(quote_command "$python" -m "$module" "$input")
+    hyperfine --shell=none --warmup 3 --runs "$3" \
+        --command-name Rust "$rust_command" \
+        --command-name Python "$python_command"
