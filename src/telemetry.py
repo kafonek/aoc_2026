@@ -13,15 +13,33 @@ def configure_tracing() -> None:
     if os.environ.get("AOC_TRACE") != "1":
         return
 
-    # Import and initialize the recording SDK only when tracing is requested.
     from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult, SimpleSpanProcessor
 
-    def format_span(span) -> str:
-        milliseconds = (span.end_time - span.start_time) / 1_000_000
-        return f"{span.name}: {milliseconds:.3f} ms {dict(span.attributes)}\n"
+    class TimingTree(SpanExporter):
+        """Buffer child spans until their root closes, then print parent first."""
+
+        def __init__(self):
+            self.children = {}
+
+        def export(self, spans):
+            for span in spans:
+                if span.parent is not None:
+                    self.children.setdefault(span.parent.span_id, []).append(span)
+                else:
+                    lines = ["Timing (one run; parent includes children):"]
+                    self.render(span, 0, lines)
+                    print("\n".join(lines), file=sys.stderr)
+            return SpanExportResult.SUCCESS
+
+        def render(self, span, depth, lines):
+            milliseconds = (span.end_time - span.start_time) / 1_000_000
+            label = "  " * depth + span.name
+            lines.append(f"  {label:<18} {milliseconds:>9.3f} ms")
+            children = self.children.pop(span.context.span_id, [])
+            for child in sorted(children, key=lambda child: child.start_time):
+                self.render(child, depth + 1, lines)
 
     provider = TracerProvider()
-    exporter = ConsoleSpanExporter(out=sys.stderr, formatter=format_span)
-    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    provider.add_span_processor(SimpleSpanProcessor(TimingTree()))
     trace.set_tracer_provider(provider)

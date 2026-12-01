@@ -2,7 +2,9 @@
 
 use std::{env, error::Error, fs, path::PathBuf};
 use tracing::info_span;
-use tracing_subscriber::fmt::format::FmtSpan;
+use tracing_subscriber::prelude::*;
+
+mod telemetry;
 
 /// Read input, run a day's parser and solver, and print both answers.
 /// T is the parsed data type: for day 1, Vec<u32>.
@@ -15,13 +17,9 @@ where
     E: Error + 'static,
 {
     if env::var("AOC_TRACE").as_deref() == Ok("1") {
-        tracing_subscriber::fmt()
-            .with_span_events(FmtSpan::CLOSE)
-            .with_target(false)
-            .with_ansi(false)
-            .with_writer(std::io::stderr)
-            .try_init()
-            .map_err(|error| -> Box<dyn Error> { error })?;
+        tracing_subscriber::registry()
+            .with(telemetry::TimingTree)
+            .try_init()?;
     }
     let path = env::args_os()
         .nth(1)

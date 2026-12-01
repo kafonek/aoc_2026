@@ -30,7 +30,8 @@ justfile                run and bench recipes
 src/
   lib.rs                Shared Rust input and output helper
   lib.py                Matching Python helper
-  telemetry.py          Opt-in Python console tracing setup
+  telemetry.rs          Rust timing-tree display
+  telemetry.py          Python timing-tree display
   day_01/
     solve.rs            Rust parsing and solving
     solve.py            Matching Python parsing and solving
@@ -121,25 +122,23 @@ run
     part2
 ```
 
-Answers go to stdout; traces go to stderr. Spans are reported when they close,
-so child spans print before their parents. Parent durations include children
-and tracing overhead; do not add parent and child durations together. The root
-span excludes process startup, CLI setup, and answer printing. A trace describes
-one execution and is not a reliable benchmark for tiny operations.
+Answers go to stdout; traces go to stderr. Both languages display one aligned
+parent-first timing tree in milliseconds, without log timestamps, levels, or raw
+metadata. The display buffers completed children until their parent closes.
+Parent durations include children and tracing overhead; do not add parent and
+child durations together. The root excludes startup, CLI setup, and answer
+printing. These single-run measurements are illustrative, not stable benchmarks.
 
 Rust uses `info_span!(...).in_scope(...)` for shared steps and
-`#[tracing::instrument(skip(ids))]` for part functions. The console subscriber
-prints `time.busy` (time entered) and `time.idle` (time alive but not entered).
-These are elapsed wall-clock intervals, not CPU utilization. Path, input-byte
-count, and record-count fields add context without dumping the input.
+`#[tracing::instrument(skip(ids))]` for part functions. A small subscriber layer
+in `src/telemetry.rs` renders span lifetime as a tree. These are elapsed times,
+not CPU times; this display is intended for our synchronous, nested execution.
 
 Python uses OpenTelemetry's `tracer.start_as_current_span(...)`, both as a
-`with` block and as a decorator. `src/telemetry.py` installs a console exporter
-with a short duration/attributes formatter only when `AOC_TRACE=1`. OpenTelemetry
-owns the timing and parent-child relationships; we only format the output.
-This is a standard API that can later export full traces without rewriting the
-solver instrumentation. The compact output currently shows span names, elapsed
-time, and attributes, rather than the full trace IDs and parent IDs.
+`with` block and as a decorator. `src/telemetry.py` installs a local tree exporter
+only when `AOC_TRACE=1`. OpenTelemetry owns the timing and parent-child
+relationships. Metadata annotations remain in the instrumentation but are
+omitted from the default display. Neither implementation exports over a network.
 
 See the [Rust tracing guide](https://docs.rs/tracing/latest/tracing/) and
 [OpenTelemetry Python instrumentation](https://opentelemetry.io/docs/languages/python/instrumentation/).
