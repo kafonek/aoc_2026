@@ -63,16 +63,31 @@ just run day01
 just run day01 data/real/day01.txt
 ```
 
-Rust runs in release mode. Both languages default to the sample input and print
-labeled answers plus a timing tree:
+Rust runs in release mode. Both languages default to the sample input. Here is
+actual output from a local `just run day01`:
 
 ```text
-run
-  read
-  parse
-  solve
-    part1
-    part2
+Rust:
+Timing (one run; parent includes children):
+  run                    0.227 ms
+    read                 0.219 ms
+    parse                0.003 ms
+    solve                0.004 ms
+      part1              0.003 ms
+      part2              0.001 ms
+Part 1: 186276
+Part 2: 193050
+
+Python:
+Timing (one run; parent includes children):
+  run                    0.182 ms
+    read                 0.043 ms
+    parse                0.008 ms
+    solve                0.062 ms
+      part1              0.036 ms
+      part2              0.005 ms
+Part 1: 186276
+Part 2: 193050
 ```
 
 Durations are in milliseconds. Parent spans include their children and tracing
@@ -86,6 +101,26 @@ Use `just bench <day>` for repeated whole-process time and memory comparisons:
 just bench day01
 just bench day01 data/real/day01.txt 30
 ```
+
+Actual output from a local `just bench day01` (build status omitted):
+
+```text
+Benchmark 1: Rust (10 runs)
+                mean     ±       σ          min     …     max
+  Wall Time      6.0 ms  ±     1.5 ms       4.2 ms  …     9.3 ms
+  Memory         1.7 MiB ±     0.0 MiB      1.7 MiB …     1.7 MiB
+
+Benchmark 2: Python (10 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     36.4 ms  ±     1.1 ms      34.7 ms  …    37.6 ms          +506.8%  (6.1x slower)
+  Memory        22.6 MiB ±     0.1 MiB     22.5 MiB …    22.8 MiB        +1241.8%  (13.4x more)
+```
+
+These examples used the 63-byte Day 1 sample on macOS 26.7.3 (arm64), Rust
+1.100.0, Python 3.14.0, and Hyperfine 2.0.0. Answers should match; timings and
+memory usage will vary. The tiny sample emphasizes startup overhead. The timing
+tree covers only the in-process pipeline, while Hyperfine measures the entire
+process, so their durations are not directly interchangeable.
 
 Hyperfine runs both programs with tracing disabled. It performs three warm-ups
 and then the requested number of measurements (default 10). Compilation and uv
