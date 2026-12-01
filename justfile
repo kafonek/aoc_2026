@@ -21,6 +21,8 @@ run day=env("AOC_DAY", "day01") *args:
             *) input="$arg" ;;
         esac
     done
+    # Show spans by default; AOC_TRACE=0 just run disables them.
+    export AOC_TRACE="${AOC_TRACE:-1}"
     # Equivalent to: cargo run --bin day01 [--release] -- <input>
     echo "Rust:"
     cargo run --quiet "${cargo_flags[@]}" --bin "$day" -- "$input"
@@ -33,6 +35,8 @@ run day=env("AOC_DAY", "day01") *args:
 bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt") repeats="10":
     #!/usr/bin/env bash
     set -euo pipefail
+    # Always disable span recording/export during benchmarks.
+    export AOC_TRACE=0
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
     # Export paths so Hyperfine's child shells can reuse them safely.
     export AOC_DAY="$1" AOC_INPUT="$2"

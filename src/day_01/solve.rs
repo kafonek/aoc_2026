@@ -14,6 +14,7 @@ fn count_ids(ids: &[u32]) -> HashMap<u32, usize> {
     counts
 }
 
+#[tracing::instrument(skip(ids), fields(records = ids.len()))]
 fn part1(ids: &[u32]) -> Result<u128, &'static str> {
     let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
     // Most frequent first; smaller ID first if counts tie.
@@ -21,6 +22,7 @@ fn part1(ids: &[u32]) -> Result<u128, &'static str> {
     multiply_first_three(&ranked_ids)
 }
 
+#[tracing::instrument(skip(ids), fields(records = ids.len()))]
 fn part2(ids: &[u32]) -> Result<u128, &'static str> {
     let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
     // Least frequent first; smaller ID first if counts tie.

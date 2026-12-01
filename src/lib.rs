@@ -1,6 +1,8 @@
 //! Shared input and output; each day supplies parsing and solving.
 
-use std::{env, error::Error, fs, path::PathBuf, time::Instant};
+use std::{env, error::Error, fs, path::PathBuf};
+use tracing::info_span;
+use tracing_subscriber::fmt::format::FmtSpan;
 
 /// Read input, run a day's parser and solver, and print both answers.
 /// T is the parsed data type: for day 1, Vec<u32>.
@@ -12,38 +14,32 @@ pub fn run<T, E>(
 where
     E: Error + 'static,
 {
+    if env::var("AOC_TRACE").as_deref() == Ok("1") {
+        tracing_subscriber::fmt()
+            .with_span_events(FmtSpan::CLOSE)
+            .with_target(false)
+            .with_ansi(false)
+            .with_writer(std::io::stderr)
+            .try_init()
+            .map_err(|error| -> Box<dyn Error> { error })?;
+    }
     let path = env::args_os()
         .nth(1)
         .or_else(|| env::var_os("AOC_INPUT"))
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(default_path));
 
-    let start = Instant::now();
-    let bytes = fs::read(path)?;
-    let after_read = Instant::now();
-    let text = String::from_utf8(bytes)?;
-    let data = parse(&text)?;
-    let after_parse = Instant::now();
-    let answers = solve(&data)?;
-    let after_solve = Instant::now();
+    let answers = info_span!("run", language = "rust").in_scope(|| {
+        let bytes = info_span!("read", path = %path.display()).in_scope(|| fs::read(&path))?;
+        let data = info_span!("parse", input_bytes = bytes.len()).in_scope(|| {
+            let text = String::from_utf8(bytes)?;
+            Ok::<T, Box<dyn Error>>(parse(&text)?)
+        })?;
+        let answers = info_span!("solve").in_scope(|| solve(&data))?;
+        Ok::<_, Box<dyn Error>>(answers)
+    })?;
 
     println!("Part 1: {}", answers.0);
     println!("Part 2: {}", answers.1);
-    println!(
-        "Read bytes: {:.3} ms",
-        (after_read - start).as_secs_f64() * 1000.0
-    );
-    println!(
-        "Decode + parse: {:.3} ms",
-        (after_parse - after_read).as_secs_f64() * 1000.0
-    );
-    println!(
-        "Solve both parts: {:.3} ms",
-        (after_solve - after_parse).as_secs_f64() * 1000.0
-    );
-    println!(
-        "Read-to-answer total: {:.3} ms",
-        (after_solve - start).as_secs_f64() * 1000.0
-    );
     Ok(())
 }

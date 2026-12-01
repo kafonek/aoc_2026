@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from src.lib import run
+from src.telemetry import tracer
 
 
 def parse(text: str) -> list[int]:
@@ -20,6 +21,7 @@ def count_ids(ids: list[int]) -> dict[int, int]:
     return counts
 
 
+@tracer.start_as_current_span("part1")
 def part1(ids: list[int]) -> int:
     counts = count_ids(ids)
     # Most frequent first; smaller ID first if counts tie.
@@ -27,6 +29,7 @@ def part1(ids: list[int]) -> int:
     return multiply_first_three(ranked_ids)
 
 
+@tracer.start_as_current_span("part2")
 def part2(ids: list[int]) -> int:
     counts = count_ids(ids)
     # Least frequent first; smaller ID first if counts tie.
