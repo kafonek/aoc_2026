@@ -61,7 +61,6 @@ their answers and timing breakdowns:
 ```sh
 just run day01                         # Real input (default)
 just run day01 --sample                # Sample input
-just run day01 path/to/input.txt       # Custom input
 ```
 
 Rust runs in release mode. Both languages use the same input. Actual output
@@ -128,17 +127,17 @@ timings are generally more consistent, though tiny inputs still produce noise.
 Use `just bench` for repeated wall-clock comparisons between the languages.
 
 Use `just bench <day>` for repeated whole-process time and memory comparisons.
-Like `just run`, it defaults to real input and accepts `--sample` for sample input. An explicit input path or
-`AOC_INPUT` overrides either default:
+Like `just run`, it uses `data/real/<day>.txt` by default and accepts `--sample`
+for `data/samples/<day>.txt`. The recipes do not accept custom input paths:
 
 ```sh
 just bench day01
-just bench day01 data/real/day01.txt 30
+just bench day01 "" 30                 # Real input, 30 runs
 just bench day01 --sample
 just bench day01 --sample 30
 ```
 
-Actual output from a local `just bench day01 data/samples/day01.txt`
+Example sample benchmark output (equivalent to `just bench day01 --sample`)
 (sample benchmark; build status omitted):
 
 ```text
@@ -291,15 +290,15 @@ compare the two implementations' output.
 ## Optional tracing and environment defaults
 
 ```sh
-AOC_DAY=day01 AOC_INPUT=data/real/day01.txt just run
+AOC_DAY=day01 just run
 AOC_TRACE=0 just run day01
 AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release --bin day01
 AOC_TRACE=1 uv run --project python python/day01.py
 ```
 
 Explicit recipe arguments override environment defaults. `AOC_DAY` selects the
-day for just; raw commands select their binary or script explicitly. `AOC_INPUT`
-provides an alternative input path. `just run` enables tracing by default, raw
+day for just; raw commands select their binary or script explicitly. Only raw
+commands support `AOC_INPUT` or an explicit input path. `just run` enables tracing by default, raw
 commands leave it off, and `just bench` always forces it off.
 
 Rust uses `tracing`; Python uses OpenTelemetry. Output is local, with no collector

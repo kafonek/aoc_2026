@@ -3,16 +3,17 @@
 set positional-arguments
 
 # Run both languages with tracing; Rust always uses an optimized release build.
-run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".txt"):
+run day=env("AOC_DAY", "day01") sample="":
     #!/usr/bin/env bash
     set -euo pipefail
     # Show spans by default; AOC_TRACE=0 just run disables them.
     export AOC_TRACE="${AOC_TRACE:-1}"
-    # Use real input by default, or pass --sample or an explicit file path.
-    input="$2"
-    if [[ "$input" == "--sample" ]]; then
-        input="data/samples/$1.txt"
-    fi
+    # Only the default real input or --sample is supported.
+    case "$2" in
+        "") input="data/real/$1.txt" ;;
+        --sample) input="data/samples/$1.txt" ;;
+        *) echo "Expected --sample or no flag" >&2; exit 1 ;;
+    esac
     # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- <input>
     echo "Rust:"
     cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1" -- "$input"
@@ -22,18 +23,18 @@ run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".tx
     uv run --project python "python/$1.py" "$input"
 
 # Compare whole-process runtime and memory with Hyperfine.
-bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".txt") repeats="10":
+bench day=env("AOC_DAY", "day01") sample="" repeats="10":
     #!/usr/bin/env bash
     set -euo pipefail
     # Always disable span recording/export during benchmarks.
     export AOC_TRACE=0
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
     day="$1"
-    input="$2"
-    # Match run: --sample selects this day's sample instead of real input.
-    if [[ "$input" == "--sample" ]]; then
-        input="data/samples/$day.txt"
-    fi
+    case "$2" in
+        "") input="data/real/$day.txt" ;;
+        --sample) input="data/samples/$day.txt" ;;
+        *) echo "Expected --sample or no flag" >&2; exit 1 ;;
+    esac
     script="python/$day.py"
     # Build and locate Python before timing; benchmark the executables directly.
     cargo build --manifest-path rust/Cargo.toml --release --target-dir rust/target --bin "$day"
