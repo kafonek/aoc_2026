@@ -10,7 +10,6 @@ use std::{
 use tracing::info_span;
 use tracing_subscriber::prelude::*;
 
-pub mod day01;
 mod telemetry;
 
 pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {

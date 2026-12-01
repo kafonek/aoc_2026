@@ -1,6 +1,6 @@
 use std::{cmp::Reverse, collections::HashMap, error::Error};
 
-pub fn parse(bytes: &[u8]) -> Result<Vec<u32>, Box<dyn Error>> {
+fn parse(bytes: &[u8]) -> Result<Vec<u32>, Box<dyn Error>> {
     let text = std::str::from_utf8(bytes)?;
     let ids = text
         .split_whitespace()
@@ -19,14 +19,14 @@ fn count_ids(ids: &[u32]) -> HashMap<u32, usize> {
     counts
 }
 
-pub fn part1(ids: &[u32]) -> Result<u128, &'static str> {
+fn part1(ids: &[u32]) -> Result<u128, &'static str> {
     let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
     // Most frequent first; smaller ID first if counts tie.
     ranked_ids.sort_by_key(|&(id, count)| (Reverse(count), id));
     multiply_first_three(&ranked_ids)
 }
 
-pub fn part2(ids: &[u32]) -> Result<u128, &'static str> {
+fn part2(ids: &[u32]) -> Result<u128, &'static str> {
     let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
     // Least frequent first; smaller ID first if counts tie.
     ranked_ids.sort_by_key(|&(id, count)| (count, id));
@@ -43,4 +43,8 @@ fn multiply_first_three(ranked_ids: &[(u32, usize)]) -> Result<u128, &'static st
         product *= u128::from(id);
     }
     Ok(product)
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    aoc_2026::run("data/samples/day01.txt", parse, part1, part2)
 }
