@@ -31,7 +31,7 @@ aoc_2026/
   pyproject.toml          Non-packaged Python project managed by uv
   uv.lock                 Python dependency lockfile
   justfile                Two commands: run and bench
-  AGENTS.md               Teaching and implementation guidance (AGENT.md links here)
+  AGENTS.md               Teaching and implementation guidance
   src/
     lib.rs                Small shared Rust utilities
     day_00/
