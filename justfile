@@ -3,18 +3,23 @@
 set positional-arguments
 
 # Run both languages with tracing; Rust always uses an optimized release build.
-run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day + ".txt"):
+run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".txt"):
     #!/usr/bin/env bash
     set -euo pipefail
     # Show spans by default; AOC_TRACE=0 just run disables them.
     export AOC_TRACE="${AOC_TRACE:-1}"
+    # Use real input by default, or pass --sample or an explicit file path.
+    input="$2"
+    if [[ "$input" == "--sample" ]]; then
+        input="data/samples/$1.txt"
+    fi
     # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- <input>
     echo "Rust:"
-    cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1" -- "$2"
+    cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1" -- "$input"
     # Equivalent to: uv run --project python python/day01.py <input>
     echo
     echo "Python:"
-    uv run --project python "python/$1.py" "$2"
+    uv run --project python "python/$1.py" "$input"
 
 # Compare whole-process runtime and memory with Hyperfine.
 bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".txt") repeats="10":

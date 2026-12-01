@@ -59,33 +59,60 @@ Use `just run <day>` from the repository root to run both languages and inspect
 their answers and timing breakdowns:
 
 ```sh
-just run day01
-just run day01 data/real/day01.txt
+just run day01                         # Real input (default)
+just run day01 --sample                # Sample input
+just run day01 path/to/input.txt       # Custom input
 ```
 
-Rust runs in release mode. Both languages default to the sample input. Here is
-actual output from a local `just run day01`:
+Rust runs in release mode. Both languages use the same input. Actual output
+from a local `just run day01` (real input):
 
 ```text
 Rust:
 Timing (one run; parent includes children):
-  run                    0.227 ms
-    read                 0.219 ms
-    parse                0.003 ms
-    solve                0.004 ms
-      part1              0.003 ms
+  run                    0.603 ms
+    read                 0.452 ms
+    parse                0.028 ms
+    solve                0.120 ms
+      part1              0.062 ms
+      part2              0.056 ms
+Part 1: 64195560
+Part 2: 294123312
+
+Python:
+Timing (one run; parent includes children):
+  run                    0.602 ms
+    read                 0.042 ms
+    parse                0.110 ms
+    solve                0.389 ms
+      part1              0.261 ms
+      part2              0.110 ms
+Part 1: 64195560
+Part 2: 294123312
+```
+
+Actual output from `just run day01 --sample`:
+
+```text
+Rust:
+Timing (one run; parent includes children):
+  run                    0.851 ms
+    read                 0.839 ms
+    parse                0.004 ms
+    solve                0.005 ms
+      part1              0.004 ms
       part2              0.001 ms
 Part 1: 186276
 Part 2: 193050
 
 Python:
 Timing (one run; parent includes children):
-  run                    0.182 ms
-    read                 0.043 ms
-    parse                0.008 ms
-    solve                0.062 ms
-      part1              0.036 ms
-      part2              0.005 ms
+  run                    0.257 ms
+    read                 0.045 ms
+    parse                0.006 ms
+    solve                0.146 ms
+      part1              0.021 ms
+      part2              0.007 ms
 Part 1: 186276
 Part 2: 193050
 ```
@@ -101,8 +128,8 @@ timings are generally more consistent, though tiny inputs still produce noise.
 Use `just bench` for repeated wall-clock comparisons between the languages.
 
 Use `just bench <day>` for repeated whole-process time and memory comparisons.
-It defaults to the real input; `just run <day>` defaults to the sample. An
-explicit input path or `AOC_INPUT` overrides either default:
+Like `just run`, it defaults to real input. An explicit input path or
+`AOC_INPUT` overrides either default:
 
 ```sh
 just bench day01
@@ -125,8 +152,8 @@ Benchmark 2: Python (10 runs)
   Memory        22.6 MiB ±     0.1 MiB     22.5 MiB …    22.8 MiB        +1241.8%  (13.4x more)
 ```
 
-These examples used the 63-byte Day 1 sample on macOS 26.7.3 (arm64), Rust
-1.100.0, Python 3.14.0, and Hyperfine 2.0.0. Answers should match; timings and
+These examples were captured on macOS 26.7.3 (arm64), Rust 1.100.0, Python
+3.14.0, and Hyperfine 2.0.0. The benchmark above uses the 63-byte Day 1 sample. Answers should match; timings and
 memory usage will vary. The tiny sample emphasizes startup overhead. The timing
 tree covers only the in-process pipeline, while Hyperfine measures the entire
 process, so their durations are not directly interchangeable.
