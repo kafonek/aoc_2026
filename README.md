@@ -29,7 +29,7 @@ src/
   lib.rs                Shared Rust input and output helper
   lib.py                Matching Python helper
   day_01/
-    solve.rs            Parsing and solving, plus Rust unit tests
+    solve.rs            Rust parsing and solving
     solve.py            Matching Python parsing and solving
     sample_data.txt     Supplied sample, used by default
     real_data.txt       Full input for kafonek’s account
@@ -41,7 +41,9 @@ Code account**; your account may have different input and answers.
 The shared helpers read bytes, decode UTF-8, call the day's parser, then pass
 the parsed data to its solver. Day 1 parses into `Vec<u32>` in Rust and
 `list[int]` in Python. Both parts borrow/reuse this input without changing it.
-The solver returns a pair of answers; the helper prints them consistently.
+The solver returns a pair of answers; the helper prints them consistently,
+followed by a single-run timing breakdown. Four timestamps in each shared
+helper mark the boundaries; there are no timing flags, loops, or averaging.
 
 Rust's helper is generic over the parsed type `T`; Python expresses the same
 relationship with a `TypeVar`. Each day supplies ordinary parsing and solving
@@ -58,7 +60,13 @@ just run day01 src/day_01/real_data.txt --release
 
 `--release` selects optimized Rust; Python runs normally. Put this flag after
 the day. Both programs print answers under language headers for you to compare.
-Use `just bench` for whole-process benchmarks.
+Each run also prints read-bytes, decode/parse, solve, and read-to-answer times.
+Decoding UTF-8 is included in parsing; solving includes both parts. The total
+covers those three steps, excluding startup, CLI handling, printing, and final
+cleanup. These single measurements are illustrative and can be noisy, especially
+on the sample. Use release Rust when comparing languages.
+
+Use `just bench` for repeated whole-process benchmarks.
 The sample answers are `186276` and `193050`; the full input answers are
 `64195560` and `294123312`.
 
@@ -126,9 +134,8 @@ in the entry points and set the day's default sample path.
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
 just run day01
 ```
 
-There are no Python test files or test recipe. Rust keeps unit tests next to
-its solution; use the labeled output from `just run` to compare languages.
+There are no unit tests or test recipe. Use the known sample answers and the
+labeled output from `just run` to check results manually.
