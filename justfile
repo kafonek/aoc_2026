@@ -2,7 +2,7 @@
 # Pass recipe arguments to Bash as $1, $2, etc., preserving spaces in paths.
 set positional-arguments
 
-# Run both languages; optional input, --release, and --timings (after the day).
+# Run both languages; optional input and --release (after the day).
 run day=env("AOC_DAY", "day01") *args:
     #!/usr/bin/env bash
     set -eo pipefail
@@ -12,24 +12,22 @@ run day=env("AOC_DAY", "day01") *args:
     # ${day#day} removes the "day" prefix: day01 becomes 01.
     # Use AOC_INPUT if set, otherwise this day's sample.
     input="${AOC_INPUT:-src/day_${day#day}/sample_data.txt}"
-    # Arrays keep Cargo flags separate from flags passed to both solutions.
+    # The array is empty for debug builds, or contains --release.
     cargo_flags=()
-    solve_flags=()
     for arg in "$@"; do
         case "$arg" in
             --release) cargo_flags+=(--release) ;;
-            --timings) solve_flags+=(--timings) ;;
             --*) echo "Unknown option: $arg" >&2; exit 1 ;;
             *) input="$arg" ;;
         esac
     done
-    # Equivalent to: cargo run --bin day01 [--release] -- <input> [--timings]
+    # Equivalent to: cargo run --bin day01 [--release] -- <input>
     echo "Rust:"
-    cargo run --quiet "${cargo_flags[@]}" --bin "$day" -- "$input" "${solve_flags[@]}"
-    # Equivalent to: uv run python -m src.day_01.solve <input> [--timings]
+    cargo run --quiet "${cargo_flags[@]}" --bin "$day" -- "$input"
+    # Equivalent to: uv run python -m src.day_01.solve <input>
     echo
     echo "Python:"
-    uv run python -m "src.day_${day#day}.solve" "$input" "${solve_flags[@]}"
+    uv run python -m "src.day_${day#day}.solve" "$input"
 
 # Show phase timings, then compare whole-process runtime with Hyperfine.
 bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt") repeats="10":

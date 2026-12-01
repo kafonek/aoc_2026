@@ -53,19 +53,19 @@ Keep puzzle-specific parsing in the day's file.
 ```sh
 just run day01
 just run day01 --release
-just run day01 src/day_01/real_data.txt --release --timings
+just run day01 src/day_01/real_data.txt --release
 ```
 
-`--release` selects optimized Rust; Python runs normally. `--timings` displays
-phase times for one execution of each program. Put these flags after the day.
+`--release` selects optimized Rust; Python runs normally. Put this flag after
+the day. Use `just bench` for phase timings and whole-process benchmarks.
 The sample answers are `186276` and `193050`; the full input answers are
 `64195560` and `294123312`.
 
 Use either toolchain directly when you want to see exactly what runs:
 
 ```sh
-cargo run --release --bin day01 -- src/day_01/real_data.txt --timings
-uv run python -m src.day_01.solve src/day_01/real_data.txt --timings
+cargo run --release --bin day01 -- src/day_01/real_data.txt
+uv run python -m src.day_01.solve src/day_01/real_data.txt
 ```
 
 Python's `-m` runs the day as a module from the repository root so it can import
