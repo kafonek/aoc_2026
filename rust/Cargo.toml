@@ -10,7 +10,7 @@ autobins = false
 
 [[bin]]
 name = "day01"
-path = "src/day_01/solve.rs"
+path = "src/day01.rs"
 
 [dependencies]
 tracing = "0.1.44"

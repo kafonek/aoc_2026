@@ -1,7 +1,12 @@
 use std::{cmp::Reverse, collections::HashMap, error::Error};
 
-fn parse(input: &str) -> Result<Vec<u32>, std::num::ParseIntError> {
-    input.split_whitespace().map(str::parse).collect()
+fn parse(bytes: &[u8]) -> Result<Vec<u32>, Box<dyn Error>> {
+    let text = std::str::from_utf8(bytes)?;
+    let ids = text
+        .split_whitespace()
+        .map(str::parse)
+        .collect::<Result<_, _>>()?;
+    Ok(ids)
 }
 
 fn count_ids(ids: &[u32]) -> HashMap<u32, usize> {
@@ -14,7 +19,6 @@ fn count_ids(ids: &[u32]) -> HashMap<u32, usize> {
     counts
 }
 
-#[tracing::instrument(skip(ids), fields(records = ids.len()))]
 fn part1(ids: &[u32]) -> Result<u128, &'static str> {
     let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
     // Most frequent first; smaller ID first if counts tie.
@@ -22,7 +26,6 @@ fn part1(ids: &[u32]) -> Result<u128, &'static str> {
     multiply_first_three(&ranked_ids)
 }
 
-#[tracing::instrument(skip(ids), fields(records = ids.len()))]
 fn part2(ids: &[u32]) -> Result<u128, &'static str> {
     let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
     // Least frequent first; smaller ID first if counts tie.
@@ -43,7 +46,5 @@ fn multiply_first_three(ranked_ids: &[(u32, usize)]) -> Result<u128, &'static st
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    aoc_2026::run("src/day_01/sample_data.txt", parse, |ids| {
-        Ok((part1(ids)?, part2(ids)?))
-    })
+    aoc_2026::run("data/samples/day01.txt", parse, part1, part2)
 }

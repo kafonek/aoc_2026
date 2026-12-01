@@ -3,22 +3,21 @@
 set positional-arguments
 
 # Run both languages with tracing; Rust always uses an optimized release build.
-run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt"):
+run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day + ".txt"):
     #!/usr/bin/env bash
     set -euo pipefail
     # Show spans by default; AOC_TRACE=0 just run disables them.
     export AOC_TRACE="${AOC_TRACE:-1}"
-    # Equivalent to: cargo run --release --bin day01 -- <input>
+    # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- <input>
     echo "Rust:"
-    cargo run --quiet --release --bin "$1" -- "$2"
-    # ${1#day} removes the "day" prefix: day01 becomes 01.
-    # Equivalent to: uv run python -m src.day_01.solve <input>
+    cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1" -- "$2"
+    # Equivalent to: uv run --project python python/day01.py <input>
     echo
     echo "Python:"
-    uv run python -m "src.day_${1#day}.solve" "$2"
+    uv run --project python "python/$1.py" "$2"
 
 # Compare whole-process runtime and memory with Hyperfine.
-bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt") repeats="10":
+bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day + ".txt") repeats="10":
     #!/usr/bin/env bash
     set -euo pipefail
     # Always disable span recording/export during benchmarks.
@@ -26,16 +25,16 @@ bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
     day="$1"
     input="$2"
-    module="src.day_${day#day}.solve"
+    script="python/$day.py"
     # Build and locate Python before timing; benchmark the executables directly.
-    cargo build --release --target-dir target --bin "$day"
-    python=$(uv run python -c 'import sys; print(sys.executable)')
+    cargo build --manifest-path rust/Cargo.toml --release --target-dir rust/target --bin "$day"
+    python=$(uv run --project python python -c 'import sys; print(sys.executable)')
     # Hyperfine parses command strings even without a shell. Preserve spaces/quotes.
     quote_command() {
         "$python" -c 'import shlex, sys; print(shlex.join(sys.argv[1:]))' "$@"
     }
-    rust_command=$(quote_command "target/release/$day" "$input")
-    python_command=$(quote_command "$python" -m "$module" "$input")
+    rust_command=$(quote_command "rust/target/release/$day" "$input")
+    python_command=$(quote_command "$python" "$script" "$input")
     hyperfine --shell=none --warmup 3 --runs "$3" \
         --command-name Rust "$rust_command" \
         --command-name Python "$python_command"

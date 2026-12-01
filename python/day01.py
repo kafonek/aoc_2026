@@ -1,12 +1,10 @@
 """Day 1: multiply the three most and least frequent container IDs."""
 
-from pathlib import Path
-
-from src.lib import run
-from src.telemetry import tracer
+from lib import run
 
 
-def parse(text: str) -> list[int]:
+def parse(raw_bytes: bytes) -> list[int]:
+    text = raw_bytes.decode("utf-8")
     ids = [int(token) for token in text.split()]
     if any(id < 0 or id > 2**32 - 1 for id in ids):
         raise ValueError("IDs must fit in an unsigned 32-bit integer")
@@ -21,7 +19,6 @@ def count_ids(ids: list[int]) -> dict[int, int]:
     return counts
 
 
-@tracer.start_as_current_span("part1")
 def part1(ids: list[int]) -> int:
     counts = count_ids(ids)
     # Most frequent first; smaller ID first if counts tie.
@@ -29,7 +26,6 @@ def part1(ids: list[int]) -> int:
     return multiply_first_three(ranked_ids)
 
 
-@tracer.start_as_current_span("part2")
 def part2(ids: list[int]) -> int:
     counts = count_ids(ids)
     # Least frequent first; smaller ID first if counts tie.
@@ -48,11 +44,7 @@ def multiply_first_three(ranked_ids: list[tuple[int, int]]) -> int:
 
 
 def main() -> None:
-    run(
-        Path(__file__).with_name("sample_data.txt"),
-        parse,
-        lambda ids: (part1(ids), part2(ids)),
-    )
+    run("data/samples/day01.txt", parse, part1, part2)
 
 
 if __name__ == "__main__":
