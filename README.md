@@ -63,29 +63,32 @@ just run day01                         # Real input (default)
 just run day01 --sample                # Sample input
 ```
 
-Rust runs in release mode. Both languages use the same input. Actual output
-from a local `just run day01` (real input):
+Rust runs in release mode. Both languages use the same input. Each example below
+is the third consecutive run of its command, after two warm-up runs; these are
+single observations, not averages or selected fastest runs.
+
+Actual output from a local `just run day01` (real input):
 
 ```text
 Rust:
 Timing (one run; parent includes children):
-  run                    0.603 ms
-    read                 0.452 ms
-    parse                0.028 ms
-    solve                0.120 ms
-      part1              0.062 ms
-      part2              0.056 ms
+  run                    0.117 ms
+    read                 0.039 ms
+    parse                0.015 ms
+    solve                0.062 ms
+      part1              0.032 ms
+      part2              0.029 ms
 Part 1: 64195560
 Part 2: 294123312
 
 Python:
 Timing (one run; parent includes children):
-  run                    0.602 ms
-    read                 0.042 ms
-    parse                0.110 ms
-    solve                0.389 ms
-      part1              0.261 ms
-      part2              0.110 ms
+  run                    0.612 ms
+    read                 0.053 ms
+    parse                0.091 ms
+    solve                0.398 ms
+      part1              0.258 ms
+      part2              0.119 ms
 Part 1: 64195560
 Part 2: 294123312
 ```
@@ -95,22 +98,22 @@ Actual output from `just run day01 --sample`:
 ```text
 Rust:
 Timing (one run; parent includes children):
-  run                    0.851 ms
-    read                 0.839 ms
-    parse                0.004 ms
-    solve                0.005 ms
-      part1              0.004 ms
+  run                    0.045 ms
+    read                 0.038 ms
+    parse                0.003 ms
+    solve                0.003 ms
+      part1              0.002 ms
       part2              0.001 ms
 Part 1: 186276
 Part 2: 193050
 
 Python:
 Timing (one run; parent includes children):
-  run                    0.257 ms
-    read                 0.045 ms
+  run                    0.255 ms
+    read                 0.037 ms
     parse                0.006 ms
-    solve                0.146 ms
-      part1              0.021 ms
+    solve                0.153 ms
+      part1              0.025 ms
       part2              0.007 ms
 Part 1: 186276
 Part 2: 193050
