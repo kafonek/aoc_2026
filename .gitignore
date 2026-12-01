@@ -4,6 +4,5 @@ __pycache__/
 .venv/
 .DS_Store
 
-# Personal puzzle inputs stay local; share only our practice examples.
-/inputs/*
-!/inputs/examples/
+# Personal puzzle inputs stay local.
+/src/day_*/data.txt

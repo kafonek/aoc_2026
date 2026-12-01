@@ -1,12 +1,12 @@
 import unittest
 from pathlib import Path
 
-from aoc_2026.day00 import parse, part1, part2
+from solve import parse, part1, part2
 
 
 class Day00Tests(unittest.TestCase):
     def test_shared_example(self):
-        example = Path(__file__).resolve().parents[2] / "inputs/examples/day00.txt"
+        example = Path(__file__).with_name("example.txt")
         numbers = parse(example.read_text())
         self.assertEqual(part1(numbers), 6)
         self.assertEqual(part2(numbers), 2)

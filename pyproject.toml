@@ -1,0 +1,9 @@
+[project]
+name = "aoc-2026"
+version = "0.1.0"
+description = "Learning Rust through paired Python and Rust solutions"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.uv]
+package = false

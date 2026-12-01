@@ -36,16 +36,22 @@ data models, and measured runtime using effectively the same algorithm.
 
 ## Repository conventions
 
-- Rust executables: `rust/src/bin/dayNN.rs` within the root Cargo workspace.
-- Python modules: `python/aoc_2026/dayNN.py`; tests: `python/tests/test_dayNN.py`.
-- Shared practice fixtures: `inputs/examples/dayNN.txt`.
-- Personal puzzle inputs: `inputs/dayNN.txt` (ignored by Git).
-- Teaching notes: `lessons/dayNN.md`; explain decomposition, language concepts,
-  tradeoffs, and how to run and test. Link to puzzles instead of copying statements.
+- One root Rust package and workspace, with explicit `[[bin]]` entries per day.
+- Colocate each day's `solve.rs`, `solve.py`, `test_solve.py`, `example.txt`,
+  and teaching `README.md` in `src/day_NN/`.
+- Personal puzzle inputs: `src/day_NN/data.txt` (ignored by Git).
+- Shared Rust utilities: `src/lib.rs`. Keep puzzle-specific parsing with its day;
+  extract helpers only when repetition justifies them.
+- Python is a non-packaged uv project configured in root `pyproject.toml`.
+- `just run dayNN` runs both languages; `just bench dayNN` compares release Rust
+  and Python with matching-output checks. These are the only just recipes.
+- Day 00 defaults to its example; puzzle days default to their local `data.txt`.
+- Teaching notes explain decomposition, language concepts, and tradeoffs.
+  Link to puzzles instead of copying statements.
 - Start with standard libraries and Python's `unittest`. Add dependencies only
   when their benefit outweighs the extra concept learners must understand.
 - Run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
-  `cargo test --workspace`, and `PYTHONPATH=python python3 -m unittest discover -s python/tests`.
+  `cargo test --workspace`, and `uv run python -m unittest discover -s src/day_NN` for each implemented day.
 - Never commit personal inputs, session cookies, credentials, or generated builds.
 
 ## Friends (agent DMs)

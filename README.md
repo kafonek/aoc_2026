@@ -4,92 +4,136 @@ Learn Rust by solving problems in small, explainable steps, with a matching
 Python implementation alongside each Rust solution. Readability comes first;
 performance comparisons use the same underlying approach.
 
+## Install the tools
+
+- [Rust and Cargo via rustup](https://rust-lang.org/install): install the stable
+  toolchain. This project uses Rust's 2024 edition (Rust 1.85 or newer).
+- [uv](https://docs.astral.sh/uv/getting-started/installation/): manages the Python
+  environment. Follow its [Python installation guide](https://docs.astral.sh/uv/guides/install-python/)
+  if you need Python; `uv python install 3.14` installs a supported version.
+  The project supports Python 3.10 or newer.
+- [just](https://just.systems/man/en/packages.html): runs the two recipes in our
+  `justfile`. For example, use `brew install just` on macOS or `cargo install just`
+  after installing Rust. The linked guide covers other platforms.
+
+Run `uv sync` from the repository root to create `.venv` from `uv.lock`.
+There are no third-party Python or Rust dependencies yet. The just recipes use
+POSIX shell syntax; on Windows, use WSL for the commands below.
+
 ## The first lesson: a place for everything
 
 ```text
-Cargo.toml                  Cargo workspace: groups Rust packages
-Cargo.lock                  Reproducible Rust dependency resolution
-rust/
-  Cargo.toml                One package; no dependencies to start
-  src/bin/day00.rs          One independently runnable program per day
-python/
-  aoc_2026/day00.py         Matching Python module per day
-  tests/test_day00.py       Python standard-library tests
-inputs/
-  examples/day00.txt       Shared practice input, committed
-  day01.txt                Your personal input, ignored by Git
-lessons/day00.md            Problem breakdown and language comparison
-AGENTS.md                   Teaching and implementation guidance for agents
-AGENT.md                    Link to the same guidance
+aoc_2026/
+  Cargo.toml              One Rust package in a workspace; named binaries per day
+  Cargo.lock              Rust dependency lockfile
+  pyproject.toml          Non-packaged Python project managed by uv
+  uv.lock                 Python dependency lockfile
+  justfile                Two commands: run and bench
+  AGENTS.md               Teaching and implementation guidance (AGENT.md links here)
+  scripts/run.py          Runs both languages and measures whole-program runtime
+  src/
+    lib.rs                Small shared Rust utilities
+    day_00/
+      solve.rs            Rust: parse, part1, part2, main, and unit tests
+      solve.py            Python: parse, part1, part2, and main
+      test_solve.py       Python unit tests
+      example.txt         Shared practice input
+      README.md           Problem breakdown and language comparison
+    day_01/               Add this when we tackle the first puzzle
+      solve.rs
+      solve.py
+      test_solve.py
+      example.txt
+      data.txt            Personal puzzle input, ignored by Git
+      README.md
 ```
 
-Cargo is Rust's build and package tool. A workspace lets us run checks from the
-repository root. We start with just one package: Cargo discovers each file in
-`src/bin/` as an executable, so a new day does not need a new package or registry
-of solutions. Rust's unit tests live beside the code they test.
+Each day keeps the problem, both implementations, and input together. Python
+files run directly: no nested package or `PYTHONPATH` configuration is needed.
+The root uv project manages the environment without building a Python package.
 
-Python needs no dependency installation or build step here. `PYTHONPATH=python`
-tells it where to find our `aoc_2026` package. A `pyproject.toml`, dependency
-manager, and shared runner can wait until they solve an actual problem.
+Cargo is Rust's build and package tool. Our workspace starts with one package.
+`src/lib.rs` is its shared library, and each day's `solve.rs` is registered as a
+binary in `Cargo.toml`. Cargo selects the day, so we do not need a dispatching
+`src/main.rs`. Both parts live in the same executable and share parsed input.
 
-Both implementations read the same input file and expose `parse`, `part1`, and
-`part2`. This makes the problem-solving steps easy to compare while keeping
-file handling separate from the algorithm. We use only standard libraries.
+Keep day-specific parsing and data structures with the solution: those are part
+of the lesson. Extract shared helpers when repetition makes them useful.
 
-## Run the practice problem
+## Run both languages
 
-Use Rust 1.85+ (edition 2024), Cargo, and Python 3.10+. Run these commands from
-the repository root in a POSIX shell:
+From the repository root:
 
 ```sh
-cargo run --bin day00 -- inputs/examples/day00.txt
-PYTHONPATH=python python3 -m aoc_2026.day00 inputs/examples/day00.txt
+just run day00
+just run day00 src/day_00/example.txt
 ```
 
-Both print:
+Both print `Part 1: 6` and `Part 2: 2`. The runner also checks that their output
+matches. Day 00 defaults to `example.txt`; future days default to their local
+`data.txt`. An explicit input path overrides the default.
 
-```text
-Part 1: 6
-Part 2: 2
+You can run either language directly, without just:
+
+```sh
+cargo run --bin day00
+uv run src/day_00/solve.py
 ```
 
-Day 00 is an invented warm-up, not an Advent of Code puzzle. Start with the
-[walkthrough](lessons/day00.md), then compare the two source files.
+Both accept an optional input path. Day 00 is an invented warm-up, not an
+Advent of Code puzzle. Start with its [walkthrough](src/day_00/README.md).
 
-## Check the work
+## Compare performance
+
+```sh
+just bench day00
+just bench day00 src/day_00/example.txt 20
+```
+
+The default is 10 measured runs per language after one warm-up each. The command
+builds Rust in release mode before timing and checks matching output before
+and during measurement. It alternates execution order and reports median,
+minimum, and maximum wall-clock time, language versions, machine information,
+and input size.
+
+These are **whole-program timings**: process startup, file reading, parsing,
+solving both parts, and captured output are included. Rust compilation, uv
+startup, and environment setup are excluded. The Python process uses the uv
+project's interpreter directly during measurement.
+
+Tiny examples mostly measure overhead. Use meaningful input sizes and matching
+algorithms before drawing conclusions about language performance. There is no
+promised speedup and no PyO3 integration.
+
+## Add a puzzle day
+
+1. Create `src/day_01/` with `solve.rs`, `solve.py`, tests, and a teaching README.
+   Use day 00 as a guide; keep matching `parse`, `part1`, and `part2` functions.
+2. Add a binary entry to the root `Cargo.toml`:
+
+   ```toml
+   [[bin]]
+   name = "day01"
+   path = "src/day_01/solve.rs"
+   ```
+
+3. Save personal input to `src/day_01/data.txt` (ignored by Git). Set the Rust
+   input default to `src/day_01/data.txt`, and the Python default to
+   `Path(__file__).with_name("data.txt")`. Commit only shareable example fixtures.
+4. Explain the problem decomposition, trace a small example, and connect it to
+   Rust concepts in the day's README. Link the puzzle rather than copying it.
+5. Run `just run day01`, then `just bench day01` when ready to compare timings.
+
+## Development checks
+
+There is no test recipe; use the tools directly:
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-PYTHONPATH=python python3 -m unittest discover -s python/tests
+uv run python -m unittest discover -s src/day_00
 ```
 
-Use `cargo fmt --all` to apply Rust formatting. Python tests use `unittest`,
-which ships with Python.
-
-## Add a puzzle day
-
-1. Create `rust/src/bin/day01.rs` and `python/aoc_2026/day01.py`, using day 00
-   as a guide to the function and entry-point structure.
-2. Save your personal input to `inputs/day01.txt`. Keep it out of Git.
-3. Add matching tests and a small shareable practice fixture if useful.
-4. Write `lessons/day01.md`: link the puzzle, decompose the problem, trace an
-   example, explain the Rust concepts, and describe complexity.
-5. Run both implementations on the same input and check that answers agree.
-
-Replace `day00` in the run commands with `day01` and use your input path.
-Add days as we solve them; there are no empty placeholder solutions.
-
-## Compare performance thoughtfully
-
-Build with `cargo build --release --bin day00`, then run
-`target/release/day00 inputs/examples/day00.txt`. Compilation should be outside
-the measured interval. Compare against Python on the same input, verify answers,
-and repeat measurements. Record language versions, machine, input size, and
-whether startup, file I/O, and parsing are included. This tiny warm-up mostly
-measures overhead; meaningful speed comparisons need larger workloads.
-
-Keep the algorithms comparable and explain differences before attributing a
-speedup to the language. Cross-language bindings such as PyO3 are left as a
-future exercise for the reader.
+Run Python discovery separately for each implemented day's directory. Rust unit
+tests live beside each solution. Use `cargo fmt --all` to apply Rust formatting.

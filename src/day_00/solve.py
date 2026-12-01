@@ -25,7 +25,10 @@ def part2(numbers: list[int]) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_path", type=Path)
+    parser.add_argument(
+        "input_path", type=Path, nargs="?",
+        default=Path(__file__).with_name("example.txt"),
+    )
     args = parser.parse_args()
     numbers = parse(args.input_path.read_text())
     print(f"Part 1: {part1(numbers)}")

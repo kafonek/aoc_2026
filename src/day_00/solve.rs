@@ -1,4 +1,4 @@
-use std::{env, error::Error, fs};
+use std::error::Error;
 
 fn parse(input: &str) -> Result<Vec<i64>, std::num::ParseIntError> {
     input.split_whitespace().map(str::parse).collect()
@@ -23,8 +23,7 @@ fn part2(numbers: &[i64]) -> usize {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let path = env::args().nth(1).ok_or("usage: day00 <input-path>")?;
-    let input = fs::read_to_string(path)?;
+    let input = aoc_2026::read_input("src/day_00/example.txt")?;
     let numbers = parse(&input)?;
     println!("Part 1: {}", part1(&numbers));
     println!("Part 2: {}", part2(&numbers));
@@ -37,7 +36,7 @@ mod tests {
 
     #[test]
     fn shared_example() {
-        let numbers = parse(include_str!("../../../inputs/examples/day00.txt")).unwrap();
+        let numbers = parse(include_str!("example.txt")).unwrap();
         assert_eq!(part1(&numbers), 6);
         assert_eq!(part2(&numbers), 2);
     }

@@ -1,3 +1,15 @@
 [workspace]
-members = ["rust"]
 resolver = "3"
+
+[package]
+name = "aoc_2026"
+version = "0.1.0"
+edition = "2024"
+publish = false
+autobins = false
+
+[[bin]]
+name = "day00"
+path = "src/day_00/solve.rs"
+
+[dependencies]

@@ -34,7 +34,8 @@ copying the whole collection. Rust's `mut` makes changing the accumulator explic
 
 Python's list comprehension and Rust's `map(...).collect()` express the same
 parse step. Rust collects into a `Result<Vec<i64>, ...>`: if any conversion
-fails, parsing returns that error. The `?` in `main` propagates errors to the
+fails, parsing returns that error. The shared `read_input` helper reads an optional command-line path or defaults
+to this day's example file. The `?` in `main` propagates errors to the
 caller. `Box<dyn Error>` lets this small entry point return different error
 types, including file-reading and parsing errors, without a custom error enum.
 
@@ -47,3 +48,7 @@ and keep the two questions easy to teach independently.
 
 The tests use the same fixture and check empty input and invalid tokens in both
 languages. See the root README for commands to run the programs and tests.
+
+Run this day with `just run day00` or compare whole-program timings with
+`just bench day00`. Both implementations and their shared `example.txt` live
+next to this walkthrough.
