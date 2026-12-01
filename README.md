@@ -1,7 +1,9 @@
-# Advent of Code 2026 · Python + Rust
+# Advent of Code 2026: Rust and Python
 
-Learn Rust through readable solutions paired with the same approach in Python.
-Teaching discussions live in our group chats.
+This repository is a learning tool for comparing Rust and Python implementations
+of Advent of Code problems. We use similar problem-solving approaches in both
+languages, prioritizing readable code and making differences in syntax and
+performance easy to explore.
 
 ## Install the tools
 
@@ -14,18 +16,17 @@ Teaching discussions live in our group chats.
 - [Hyperfine](https://github.com/sharkdp/hyperfine#installation):
   `brew install hyperfine` or `cargo install hyperfine --locked`.
 
-Run `uv sync --project python` from the repository root. Rust uses `tracing` and
-`tracing-subscriber`; Python uses OpenTelemetry. Tracing is local console output
-only, with no collector or network export. Recipes use Bash; use WSL on Windows.
+Run `uv sync --project python` from the repository root. The just recipes use
+Bash; use WSL on Windows.
 
 ## Structure
 
 ```text
 data/
-  samples/day01.txt       Supplied sample
-  real/day01.txt          Full input for kafonek’s account
+  samples/day01.txt       Sample input
+  real/day01.txt          Full puzzle input
 python/
-  day01.py               Plain parse, part1, part2 functions and a small main
+  day01.py               Parsing and solving functions
   lib.py                 Shared file reader and instrumented pipeline
   telemetry.py           Timing-tree display
   pyproject.toml
@@ -34,88 +35,36 @@ rust/
   Cargo.toml             Workspace/package; binaries discovered automatically
   Cargo.lock
   src/
-    bin/day01.rs         Plain parse, part1, part2 functions and a small main
-    lib.rs               Shared file reader and instrumented pipeline
-    telemetry.rs         Timing-tree display
-justfile                 Run and benchmark both languages
+    bin/day01.rs          Parsing and solving functions
+    lib.rs                Shared file reader and instrumented pipeline
+    telemetry.rs          Timing-tree display
+justfile                  Run and benchmark both languages
 ```
 
-Both input files are committed. Full inputs belong to **kafonek’s Advent of Code
-account**; your account may have different input and answers.
+Advent of Code solutions generally involve reading an input file, parsing it
+into useful data structures, and solving two related problems. We separate
+these steps into functions:
 
-Each day's functions are ordinary functions, with no tracing decorators:
+- `read_file`: file path → bytes, provided by each language's library.
+- `parse`: bytes → structured data, defined for each day.
+- `part1` and `part2`: structured data → answers, defined for each day.
 
-- `parse`: bytes → structured data (`Vec<u32>` / `list[int]` for day 1).
-  UTF-8 decoding belongs here, so the parse span includes decoding.
-- `part1`: structured data → first answer.
-- `part2`: structured data → second answer.
+The `run` functions in `lib.rs` and `lib.py` connect these steps, read and parse
+once, and reuse the data for both parts. They also trace each step separately,
+keeping instrumentation out of the puzzle-solving functions.
 
-Rust uses Cargo's automatic binary discovery: `rust/src/bin/day01.rs` becomes
-`day01`, with its own `fn main()`. Add `src/bin/day02.rs` for another day; no
-`Cargo.toml` entry or dispatcher is needed. See [Cargo's layout conventions](https://doc.rust-lang.org/cargo/guide/project-layout.html).
+## Run and compare
 
-Both language entry points select the sample and pass their plain functions to
-`run("data/samples/day01.txt", parse, part1, part2)`. The shared runner reads
-once, parses once, instruments both parts, and prints their answers.
-
-Each day names its data and answer types: Rust uses `type Data = Vec<u32>` and
-`type Answer = u128`; Python uses `Data: TypeAlias = list[int]` and
-`Answer: TypeAlias = int`. Rust parts accept `&Data` so both can reuse the value
-without moving or copying it. Python passes the same list object to both parts.
-
-The shared Rust runner has one generic type, `Data`, and accepts plain function
-pointers. Python connects its parser and solver signatures with
-`Data = TypeVar("Data")`. The day aliases are concrete types; the runners' `Data`
-parameters describe whichever type that day uses. All instrumentation stays in
-the library; day functions have no decorators or adapter closures.
-
-## Run
-
-From the repository root:
+Use `just run <day>` from the repository root to run both languages and inspect
+their answers and timing breakdowns:
 
 ```sh
-just run
+just run day01
 just run day01 data/real/day01.txt
 ```
 
-This runs optimized release Rust and Python, with labeled answers and timing
-trees. The sample answers are `186276` and `193050`; the full input answers are
-`64195560` and `294123312`.
-
-During development, run either language directly:
-
-```sh
-cargo run --manifest-path rust/Cargo.toml --bin day01
-uv run --project python python/day01.py
-```
-
-Or work from `rust/` with `cargo run --bin day01`, and from `python/` with
-`uv run day01.py`. Both default to the sample. For real input:
-
-```sh
-cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- data/real/day01.txt
-uv run --project python python/day01.py data/real/day01.txt
-```
-
-Default paths are resolved relative to the repository; explicit input paths
-are relative to your working directory. From `rust/`, use
-`cargo run --bin day01 -- ../data/real/day01.txt`.
-
-## Environment variables and tracing
-
-```sh
-AOC_DAY=day01 AOC_INPUT=data/real/day01.txt just run
-AOC_TRACE=0 just run
-AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release --bin day01
-AOC_TRACE=1 uv run --project python python/day01.py
-```
-
-Explicit recipe arguments override environment defaults. `AOC_DAY` selects the
-Rust binary and Python script in just; raw commands select the day explicitly.
-`AOC_INPUT` supplies an input path to the shared runners. `just run` enables
-tracing; raw commands default to tracing off.
-
-The runners add spans around function calls without modifying those functions:
+Rust runs in release mode. Both languages default to the sample input and print
+labeled answers plus a timing tree:
 
 ```text
 run
@@ -126,57 +75,119 @@ run
     part2
 ```
 
-Both languages display a parent-first timing tree in milliseconds on stderr;
-answers go to stdout. Parent durations include children and instrumentation
-overhead, so do not add parent and child durations together. The root excludes
-startup, CLI setup, and answer printing. These are illustrative single-run
-measurements, not stable benchmark averages. Tracing does not attribute memory
-to individual spans.
+Durations are in milliseconds. Parent spans include their children and tracing
+overhead; do not add parent and child durations together. The root excludes
+process startup and answer printing. These are single-run observations, useful
+for seeing where work happens rather than establishing reliable speed ratios.
 
-The pipeline uses ordinary scopes: Rust's `tracing.span("parse")` returns a
-guard that closes when its block ends; Python uses `with span("parse")`.
-Tracing configuration and Rust's required tracing macros live in the telemetry
-files, leaving the runner free of nested closures and tracing macros.
-
-The display code lives in each language's telemetry file. Rust uses a subscriber
-layer for synchronous spans; Python uses OpenTelemetry's span API and a local
-exporter. See [Rust tracing](https://docs.rs/tracing/latest/tracing/) and
-[Python OpenTelemetry](https://opentelemetry.io/docs/languages/python/instrumentation/).
-
-## Benchmark
+Use `just bench <day>` for repeated whole-process time and memory comparisons:
 
 ```sh
+just bench day01
 just bench day01 data/real/day01.txt 30
 ```
 
-The recipe builds release Rust and prepares Python before timing, then forces
-`AOC_TRACE=0`. Rust returns no span guard before calling the tracing API. Python uses
-standard-library `nullcontext` blocks and does not import OpenTelemetry at all.
-Small helper calls/branches remain; this is not a separately compiled,
-completely uninstrumented program. Hyperfine launches executables directly with `--shell=none`,
-performs three warm-ups, then the requested number of runs (default 10).
+Hyperfine runs both programs with tracing disabled. It performs three warm-ups
+and then the requested number of measurements (default 10). Compilation and uv
+setup happen beforehand; `--shell=none` avoids an intermediate shell per run.
+Wall time includes startup, reading, parsing, solving, output, and shutdown.
+Memory reporting requires Hyperfine 2.0+ and includes the language runtime.
+Repeated reads usually benefit from the OS cache.
 
-It reports whole-process wall time and, with Hyperfine 2.0+, memory usage.
-Time includes startup, imports, reading, parsing, solving, output, and shutdown.
-Memory includes the language runtime. Compilation, uv setup, and shell startup
-are outside the measurement. Repeated reads usually hit the OS cache, so this
-is not a cold-disk benchmark. Record versions, hardware, input size, and repeat
-count when sharing results.
+Compare the printed answers yourself before interpreting performance results.
+Neither recipe automatically checks that the answers match.
 
-Use `just run` to inspect answers first. Neither recipe compares them automatically.
+## Development
 
-## Add a day and check changes
+For a new day, add these files:
 
-Add `python/day02.py`, `rust/src/bin/day02.rs`, and the corresponding sample/real
-input files. Each file has an entry point that passes its sample path and plain
-functions to the shared runner. Cargo discovers the Rust binary automatically;
-no manifest or shared day-selection list needs updating.
+```text
+data/samples/day02.txt
+data/real/day02.txt
+python/day02.py
+rust/src/bin/day02.rs
+```
+
+Define a `Data` alias for the parsed representation and an `Answer` alias for
+the result. Day 1 uses `Vec<u32>` and `u128` in Rust, and `list[int]` and `int`
+in Python. Implement `parse`, `part1`, and `part2` as ordinary functions:
+
+| Function | Rust signature for day 1 | Python signature for day 1 |
+| --- | --- | --- |
+| Parse | `fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>>` | `def parse(raw_bytes: bytes) -> Data` |
+| Part 1 | `fn part1(ids: &Data) -> Answer` | `def part1(ids: Data) -> Answer` |
+| Part 2 | `fn part2(ids: &Data) -> Answer` | `def part2(ids: Data) -> Answer` |
+
+Parsing includes decoding UTF-8. Rust borrows the data for each part; Python
+passes the same object to both functions. Keep the input unchanged so both
+parts can reuse it. The entry point passes the sample path and functions to
+the shared runner, as in day 1:
+
+```rust
+fn main() -> Result<(), Box<dyn Error>> {
+    aoc_2026::run("data/samples/day01.txt", parse, part1, part2)
+}
+```
+
+```python
+if __name__ == "__main__":
+    run("data/samples/day01.txt", parse, part1, part2)
+```
+
+Cargo automatically discovers binaries in `rust/src/bin/`, so adding a day
+does not require a `Cargo.toml` entry or a shared dispatcher.
+
+Run either implementation directly while iterating. From the repository root:
+
+```sh
+cargo run --manifest-path rust/Cargo.toml --bin day01
+uv run --project python python/day01.py
+```
+
+Or, from `rust/`:
+
+```sh
+cargo run --bin day01
+cargo run --release --bin day01 -- ../data/real/day01.txt
+```
+
+From `python/`:
+
+```sh
+uv run day01.py
+uv run day01.py ../data/real/day01.txt
+```
+
+Raw Rust commands use a debug build unless you add `--release`. Default sample
+paths resolve relative to the repository; explicit paths resolve relative to
+your working directory.
+
+Check formatting and Rust lint warnings from the repository root:
 
 ```sh
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check
 cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
-just run day01
 ```
 
-There are no unit tests or test recipe; inspect known sample answers and the
-labeled output manually.
+There are no unit tests or test recipe. Inspect the known sample answers and
+compare the two implementations' output.
+
+## Optional tracing and environment defaults
+
+```sh
+AOC_DAY=day01 AOC_INPUT=data/real/day01.txt just run
+AOC_TRACE=0 just run day01
+AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release --bin day01
+AOC_TRACE=1 uv run --project python python/day01.py
+```
+
+Explicit recipe arguments override environment defaults. `AOC_DAY` selects the
+day for just; raw commands select their binary or script explicitly. `AOC_INPUT`
+provides an alternative input path. `just run` enables tracing by default, raw
+commands leave it off, and `just bench` always forces it off.
+
+Rust uses `tracing`; Python uses OpenTelemetry. Output is local, with no collector
+or network export. The telemetry files handle configuration and presentation.
+When disabled, Rust skips span creation and Python uses `nullcontext` without
+importing OpenTelemetry. Small helper-call costs remain. Tracing reports elapsed
+time, not per-span memory allocations.
