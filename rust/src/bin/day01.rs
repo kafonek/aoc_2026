@@ -1,8 +1,11 @@
+//! Day 1: multiply the three most and least frequent container IDs.
+
 use std::{cmp::Reverse, collections::HashMap, error::Error};
 
 type Data = Vec<u32>;
 type Answer = u128;
 
+// Turn file bytes into a vector of integer IDs.
 fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     let text = std::str::from_utf8(bytes)?;
     let ids = text
@@ -13,6 +16,7 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
 }
 
 fn part1(ids: &Data) -> Answer {
+    // Count the IDs, then turn the map into a vector of (ID, count) pairs.
     let mut counts = HashMap::new();
     for &id in ids {
         let count = counts.entry(id).or_insert(0_usize);
@@ -30,6 +34,7 @@ fn part1(ids: &Data) -> Answer {
 }
 
 fn part2(ids: &Data) -> Answer {
+    // Count the IDs, then turn the map into a vector of (ID, count) pairs.
     let mut counts = HashMap::new();
     for &id in ids {
         let count = counts.entry(id).or_insert(0_usize);

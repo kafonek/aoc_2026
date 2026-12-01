@@ -10,6 +10,7 @@ Data: TypeAlias = list[int]
 Answer: TypeAlias = int
 
 
+# Turn file bytes into a list of integer IDs.
 def parse(raw_bytes: bytes) -> Data:
     text = raw_bytes.decode("utf-8")
     return [int(token) for token in text.split()]

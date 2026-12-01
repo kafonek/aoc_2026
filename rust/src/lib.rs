@@ -14,6 +14,7 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
 }
 
 /// Read once, parse once, and pass the same data to both parts.
+/// Print both answers; with tracing enabled, time reading, parsing, and solving separately.
 /// Data is the type returned by the day's parser and borrowed by both parts.
 // Keep the parser signature visible here so the full data flow is easy to read.
 #[allow(clippy::type_complexity)]

@@ -15,6 +15,7 @@ def read_file(path: Path) -> bytes:
     return path.read_bytes()
 
 
+# Print both answers; with tracing enabled, time reading, parsing, and solving separately.
 def run(
     default_path: str,
     parse: Callable[[bytes], Data],
