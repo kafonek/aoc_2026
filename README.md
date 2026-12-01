@@ -33,20 +33,14 @@ aoc_2026/
   justfile                Two commands: run and bench
   AGENTS.md               Teaching and implementation guidance
   src/
-    lib.rs                Small shared Rust utilities
-    day_00/
-      solve.rs            Rust: parse, part1, part2, main, and unit tests
-      solve.py            Python: parse, part1, part2, and main
+    lib.rs                Shared Rust input loading
+    day_01/
+      solve.rs            Rust parsing, part 1, entry point, and unit tests
+      solve.py            Matching Python implementation
       test_solve.py       Python unit tests
-      example.txt         Shared practice input
-      README.md           Problem breakdown and language comparison
-    day_01/               Add this when we tackle the first puzzle
-      solve.rs
-      solve.py
-      test_solve.py
-      example.txt
-      data.txt            Personal puzzle input, ignored by Git
-      README.md
+      sample_01.txt       Supplied sample input, committed
+      kafonek_01.txt      Personal input, ignored by Git
+      README.md           Algorithm walkthrough and teaching topics
 ```
 
 Each day keeps the problem, both implementations, and input together. Python
@@ -56,7 +50,8 @@ The root uv project manages the environment without building a Python package.
 Cargo is Rust's build and package tool. Our workspace starts with one package.
 `src/lib.rs` is its shared library, and each day's `solve.rs` is registered as a
 binary in `Cargo.toml`. Cargo selects the day, so we do not need a dispatching
-`src/main.rs`. Both parts live in the same executable and share parsed input.
+`src/main.rs`. Each day has one executable. Add part 2 when it is available,
+reusing parsed input where appropriate.
 
 Keep day-specific parsing and data structures with the solution: those are part
 of the lesson. Extract shared helpers when repetition makes them useful.
@@ -66,28 +61,30 @@ of the lesson. Extract shared helpers when repetition makes them useful.
 From the repository root:
 
 ```sh
-just run day00
-just run day00 src/day_00/example.txt
+just run day01
+just run day01 src/day_01/kafonek_01.txt
 ```
 
-Both print `Part 1: 6` and `Part 2: 2`. Day 00 defaults to `example.txt`; future days default to their local
-`data.txt`. An explicit input path overrides the default.
+The sample prints `Part 1: 186276` in each language. Both programs default to
+`sample_01.txt`; pass a personal input path explicitly. Personal inputs are not
+included in a clone of the repository.
 
 You can run either language directly, without just:
 
 ```sh
-cargo run --bin day00
-uv run src/day_00/solve.py
+cargo run --bin day01
+uv run src/day_01/solve.py
 ```
 
-Both accept an optional input path. Day 00 is an invented warm-up, not an
-Advent of Code puzzle. Start with its [walkthrough](src/day_00/README.md).
+Both accept an optional input path. Start with the
+[Day 1 walkthrough](src/day_01/README.md) for frequency counting, sorting, and
+how those ideas map to Rust. Part 2 will be added when its prompt is available.
 
 ## Compare performance
 
 ```sh
-just bench day00
-just bench day00 src/day_00/example.txt 20
+just bench day01
+just bench day01 src/day_01/kafonek_01.txt 20
 ```
 
 The recipe builds release Rust and prepares the uv environment, then checks
@@ -96,7 +93,7 @@ runs followed by 10 measured runs per language (or the count you provide),
 reporting timing statistics and a relative comparison.
 
 These are **whole-program timings**: process startup, file reading, parsing,
-and solving both parts are included. Hyperfine discards program output during
+and solving the implemented parts are included. Hyperfine discards program output during
 measurement and corrects for the intermediate Bash shell's startup time.
 Compilation, uv startup, and environment setup are outside the measured commands.
 The Python command uses the uv project's interpreter directly. The Rust build
@@ -111,22 +108,22 @@ promised speedup and no PyO3 integration.
 
 ## Add a puzzle day
 
-1. Create `src/day_01/` with `solve.rs`, `solve.py`, tests, and a teaching README.
-   Use day 00 as a guide; keep matching `parse`, `part1`, and `part2` functions.
+1. Create `src/day_02/` with `solve.rs`, `solve.py`, tests, and a teaching README.
+   Use day 1 as a guide; keep matching parsing and solving functions.
 2. Add a binary entry to the root `Cargo.toml`:
 
    ```toml
    [[bin]]
-   name = "day01"
-   path = "src/day_01/solve.rs"
+   name = "day02"
+   path = "src/day_02/solve.rs"
    ```
 
-3. Save personal input to `src/day_01/data.txt` (ignored by Git). Set the Rust
-   input default to `src/day_01/data.txt`, and the Python default to
-   `Path(__file__).with_name("data.txt")`. Commit only shareable example fixtures.
+3. Commit `sample_02.txt` and use it as the default input in both programs.
+   Save personal input to `src/day_02/kafonek_02.txt` (ignored by Git).
 4. Explain the problem decomposition, trace a small example, and connect it to
    Rust concepts in the day's README. Link the puzzle rather than copying it.
-5. Run `just run day01`, then `just bench day01` when ready to compare timings.
+5. Run `just run day02`, then `just bench day02` when ready to compare timings.
+   Pass a personal input path as the second argument when needed.
 
 ## Development checks
 
@@ -136,7 +133,7 @@ There is no test recipe; use the tools directly:
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-uv run python -m unittest discover -s src/day_00
+uv run python -m unittest discover -s src/day_01
 ```
 
 Run Python discovery separately for each implemented day's directory. Rust unit

@@ -6,3 +6,4 @@ __pycache__/
 
 # Personal puzzle inputs stay local.
 /src/day_*/data.txt
+/src/day_*/kafonek_*.txt

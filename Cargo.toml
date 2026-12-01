@@ -9,7 +9,7 @@ publish = false
 autobins = false
 
 [[bin]]
-name = "day00"
-path = "src/day_00/solve.rs"
+name = "day01"
+path = "src/day_01/solve.rs"
 
 [dependencies]

@@ -32,21 +32,22 @@ data models, and measured runtime using effectively the same algorithm.
   and algorithm, compile Rust in release mode, and report what is timed, versions,
   hardware, and repeated measurements. Do not promise a particular speedup.
 - Keep Python and Rust independent. No PyO3 or cross-language bindings for now.
-- Do not solve new puzzle days unless requested. Day 00 is our invented exercise.
+- Do not solve new puzzle days or invent unreleased parts unless requested.
 
 ## Repository conventions
 
 - One root Rust package and workspace, with explicit `[[bin]]` entries per day.
-- Colocate each day's `solve.rs`, `solve.py`, `test_solve.py`, `example.txt`,
+- Colocate each day's `solve.rs`, `solve.py`, `test_solve.py`, `sample_NN.txt`,
   and teaching `README.md` in `src/day_NN/`.
-- Personal puzzle inputs: `src/day_NN/data.txt` (ignored by Git).
+- Personal puzzle inputs: `src/day_NN/kafonek_NN.txt` (ignored by Git).
 - Shared Rust utilities: `src/lib.rs`. Keep puzzle-specific parsing with its day;
   extract helpers only when repetition justifies them.
 - Python is a non-packaged uv project configured in root `pyproject.toml`.
 - `just run dayNN` runs both languages; `just bench dayNN` compares release Rust
   and Python using Hyperfine, checking matching output before timing. These are
   the only just recipes; keep commands in the justfile rather than a custom runner.
-- Day 00 defaults to its example; puzzle days default to their local `data.txt`.
+- Default to each day's committed sample so a fresh clone runs immediately.
+  Pass a personal input path explicitly for real answers and benchmarks.
 - Teaching notes explain decomposition, language concepts, and tradeoffs.
   Link to puzzles instead of copying statements.
 - Start with standard libraries and Python's `unittest`. Add dependencies only
