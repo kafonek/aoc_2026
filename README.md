@@ -31,10 +31,11 @@ python/
   pyproject.toml
   uv.lock
 rust/
-  Cargo.toml             Workspace/package with an explicit binary per day
+  Cargo.toml             Workspace/package with one executable
   Cargo.lock
   src/
-    day01.rs             Plain parse, part1, part2 functions and a small main
+    main.rs              Selects the Rust day you are working on
+    day01.rs             Plain public parse, part1, part2 functions
     lib.rs               Shared file reader and instrumented pipeline
     telemetry.rs         Timing-tree display
 justfile                 Run and benchmark both languages
@@ -50,7 +51,8 @@ Each day's functions are ordinary functions, with no tracing decorators:
 - `part1`: structured data → first answer.
 - `part2`: structured data → second answer.
 
-Each `main` selects the sample and hands those functions to the shared runner:
+Rust’s `main.rs` selects a day module; Python keeps an entry point in each day
+script. Both select the sample and hand the functions to the shared runner:
 `run("data/samples/day01.txt", parse, part1, part2)`. The runner calls the shared
 `read_file` helper, parses once, and supplies the same data to both solvers.
 Keeping file loading in the runner allows it to instrument every step.
@@ -59,7 +61,7 @@ The libraries show the sequence explicitly: **read → parse → part1 → part2
 print**. Rust's generic `Borrow` bound lets a parsed `Vec<u32>` supply a `&[u32]`
 to either solver without copying. Python uses a `TypeVar` for the shared data
 type. There is no custom puzzle trait, directory discovery, or dynamic dispatch
-of days. Cargo and the Python filename select the day.
+of days. Rust’s `main.rs` and the Python filename select the day.
 
 ## Run
 
@@ -77,17 +79,17 @@ trees. The sample answers are `186276` and `193050`; the full input answers are
 During development, run either language directly:
 
 ```sh
-cargo run --manifest-path rust/Cargo.toml --bin day01
+cargo run --manifest-path rust/Cargo.toml
 uv run --project python python/day01.py
 ```
 
-Or work from `rust/` with `cargo run --bin day01`, and from `python/` with
+Or work from `rust/` with `cargo run`, and from `python/` with
 `uv run day01.py`. Each default sample path is resolved relative to the repo,
 so these commands work from either directory. Explicit input paths are relative
 to your current working directory:
 
 ```sh
-cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- data/real/day01.txt
+cargo run --manifest-path rust/Cargo.toml --release -- data/real/day01.txt
 uv run --project python python/day01.py data/real/day01.txt
 ```
 
@@ -96,12 +98,14 @@ uv run --project python python/day01.py data/real/day01.txt
 ```sh
 AOC_DAY=day01 AOC_INPUT=data/real/day01.txt just run
 AOC_TRACE=0 just run
-AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release --bin day01
+AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release
 AOC_TRACE=1 uv run --project python python/day01.py
 ```
 
 Explicit day/input arguments override environment defaults. `AOC_DAY` is a
-convenience for just; raw commands still select their binary or script explicitly.
+convenience for just; Rust still runs the module selected in `main.rs`. The
+Rust entry point rejects an `AOC_DAY` mismatch so a recipe cannot silently run
+one Rust puzzle against a different Python puzzle. It does not dispatch days.
 `AOC_INPUT` is supported by both libraries. Without an override, the input is the
 sample. `just run` enables tracing by default; raw commands default to tracing off.
 
@@ -151,8 +155,11 @@ Use `just run` to inspect answers first. Neither recipe compares them automatica
 ## Add a day and check changes
 
 Add `python/day02.py`, `rust/src/day02.rs`, and the corresponding sample/real
-input files. Register `day02` in `rust/Cargo.toml` with
-`path = "src/day02.rs"`. Pass the day's sample path and functions to the runner.
+input files. In `rust/src/main.rs`, change `mod day01`, `use day01 as day`,
+and `stringify!(day01)` to reference `day02`. No `Cargo.toml` edits are needed.
+Expose the new module’s `parse`, `part1`, and `part2` functions with `pub`.
+Then use `cargo run` from `rust/`, or `just run day02` from the repo root.
+The Python entry point supplies its sample path and functions to its runner.
 
 ```sh
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check

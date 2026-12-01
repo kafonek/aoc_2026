@@ -6,11 +6,13 @@ set positional-arguments
 run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day + ".txt"):
     #!/usr/bin/env bash
     set -euo pipefail
+    # main.rs selects the Rust day; reject a mismatch with the requested Python day.
+    export AOC_DAY="$1"
     # Show spans by default; AOC_TRACE=0 just run disables them.
     export AOC_TRACE="${AOC_TRACE:-1}"
-    # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- <input>
+    # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release -- <input>
     echo "Rust:"
-    cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1" -- "$2"
+    cargo run --manifest-path rust/Cargo.toml --quiet --release -- "$2"
     # Equivalent to: uv run --project python python/day01.py <input>
     echo
     echo "Python:"
@@ -24,16 +26,17 @@ bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day +
     export AOC_TRACE=0
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
     day="$1"
+    export AOC_DAY="$day"
     input="$2"
     script="python/$day.py"
     # Build and locate Python before timing; benchmark the executables directly.
-    cargo build --manifest-path rust/Cargo.toml --release --target-dir rust/target --bin "$day"
+    cargo build --manifest-path rust/Cargo.toml --release --target-dir rust/target
     python=$(uv run --project python python -c 'import sys; print(sys.executable)')
     # Hyperfine parses command strings even without a shell. Preserve spaces/quotes.
     quote_command() {
         "$python" -c 'import shlex, sys; print(shlex.join(sys.argv[1:]))' "$@"
     }
-    rust_command=$(quote_command "rust/target/release/$day" "$input")
+    rust_command=$(quote_command "rust/target/release/aoc_2026" "$input")
     python_command=$(quote_command "$python" "$script" "$input")
     hyperfine --shell=none --warmup 3 --runs "$3" \
         --command-name Rust "$rust_command" \
