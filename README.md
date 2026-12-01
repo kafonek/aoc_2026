@@ -26,7 +26,7 @@ Cargo.toml              One workspace/package, one named Rust binary per day
 pyproject.toml          Non-packaged uv project
 justfile                run and bench recipes
 src/
-  lib.rs                Shared Rust input, output, and timing helper
+  lib.rs                Shared Rust input and output helper
   lib.py                Matching Python helper
   day_01/
     solve.rs            Parsing and solving, plus Rust unit tests
@@ -45,7 +45,7 @@ The solver returns a pair of answers; the helper prints them consistently.
 
 Rust's helper is generic over the parsed type `T`; Python expresses the same
 relationship with a `TypeVar`. Each day supplies ordinary parsing and solving
-functions. This gives us common timing without a custom puzzle trait hierarchy.
+functions. This shares input and output behavior without a custom puzzle trait hierarchy.
 Keep puzzle-specific parsing in the day's file.
 
 ## Run
@@ -57,7 +57,8 @@ just run day01 src/day_01/real_data.txt --release
 ```
 
 `--release` selects optimized Rust; Python runs normally. Put this flag after
-the day. Use `just bench` for phase timings and whole-process benchmarks.
+the day. Both programs print answers under language headers for you to compare.
+Use `just bench` for whole-process benchmarks.
 The sample answers are `186276` and `193050`; the full input answers are
 `64195560` and `294123312`.
 
@@ -100,30 +101,20 @@ just bench day01 src/day_01/real_data.txt 30
 ```
 
 Rust is compiled in release mode and uv prepares its interpreter before any
-measurement. The recipe checks matching answers, then prints two views:
+measurement. Hyperfine handles all repetition: three warm-ups and the requested
+number of measured runs (default 10). Our programs run once per invocation.
 
-| Measurement | What it includes |
-| --- | --- |
-| Read bytes | Open the input, read its bytes, and close it |
-| Decode + parse | Convert UTF-8 bytes to text and build the day's data structure |
-| Solve both parts | Run both parts on already parsed data |
-| In-process total | Read + decode/parse + solve, including timer overhead |
-| Hyperfine whole-process | Startup, imports/CLI handling, all phases, output, cleanup, and shutdown |
+Hyperfine reports whole-process wall time and, in Hyperfine 2.0+, memory usage.
+Time includes startup, imports, reading, parsing, solving, printing, and shutdown.
+Memory includes the language runtime as well as the solution's data structures.
+Neither measurement isolates parsing or solving. Compilation and uv setup are
+excluded, and Hyperfine corrects for the intermediate Bash shell's startup time.
 
-Phase values are arithmetic means over the requested repetitions in one
-process (default 10). Reading and parsing happen afresh each repetition;
-solving never includes them. Add read and parse times to measure the complete
-file-to-data-structure step. In-process total excludes CLI setup, answer printing,
-and final input cleanup. Rust uses `black_box` to keep the measured work observable.
+Use `just run` to inspect answers before benchmarking. Neither recipe compares
+answers automatically. Hyperfine discards program output during its measurements.
 
-Hyperfine separately measures fresh processes, with three warm-ups and the
-requested number of measured runs. It discards output and corrects for Bash
-startup. Compilation and uv setup are excluded. The gap between phase totals
-and whole-process timings helps explain runtime overhead, but these are separate
-experiments: subtracting their means is only an approximation.
-
-Repeated file reads usually hit the operating system cache; these are not
-cold-disk benchmarks. Tiny Rust phases are sensitive to clock overhead and noise.
+Repeated reads usually hit the operating system cache, so this is not a cold-disk
+benchmark. Tiny programs are sensitive to startup overhead and timing noise.
 Record versions, machine, input size, and repeat count when sharing comparisons.
 
 ## Add a day and check changes
@@ -140,4 +131,4 @@ just run day01
 ```
 
 There are no Python test files or test recipe. Rust keeps unit tests next to
-its solution; the benchmark checks matching output between both languages.
+its solution; use the labeled output from `just run` to compare languages.

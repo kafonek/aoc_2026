@@ -29,7 +29,7 @@ run day=env("AOC_DAY", "day01") *args:
     echo "Python:"
     uv run python -m "src.day_${day#day}.solve" "$input"
 
-# Show phase timings, then compare whole-process runtime with Hyperfine.
+# Compare whole-process runtime and memory with Hyperfine.
 bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt") repeats="10":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -41,16 +41,6 @@ bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "
     cargo build --release --target-dir target --bin "$AOC_DAY"
     AOC_PYTHON=$(uv run python -c 'import sys; print(sys.executable)')
     export AOC_PYTHON
-    # Compare answers before interpreting any performance results.
-    rust_output=$("target/release/$AOC_DAY" "$AOC_INPUT")
-    python_output=$("$AOC_PYTHON" -m "$AOC_MODULE" "$AOC_INPUT")
-    if [[ "$rust_output" != "$python_output" ]]; then
-        echo "Rust and Python outputs differ; skipping benchmark." >&2
-        exit 1
-    fi
-    # First measure phases inside each program, then whole processes below.
-    "target/release/$AOC_DAY" "$AOC_INPUT" --timings --repeat "$3"
-    "$AOC_PYTHON" -m "$AOC_MODULE" "$AOC_INPUT" --timings --repeat "$3"
     hyperfine --shell=bash --warmup 3 --runs "$3" \
         --command-name Rust '"target/release/$AOC_DAY" "$AOC_INPUT"' \
         --command-name Python '"$AOC_PYTHON" -m "$AOC_MODULE" "$AOC_INPUT"'
