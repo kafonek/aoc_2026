@@ -56,9 +56,18 @@ Rust uses Cargo's automatic binary discovery: `rust/src/bin/day01.rs` becomes
 
 Both language entry points select the sample and pass their plain functions to
 `run("data/samples/day01.txt", parse, part1, part2)`. The shared runner reads
-once, parses once, instruments both parts, and prints their answers. Rust's
-`Borrow` bound lets the parsed vector supply slices without copying. All
-instrumentation stays in the library; day functions have no decorators.
+once, parses once, instruments both parts, and prints their answers.
+
+Each day names its data and answer types: Rust uses `type Data = Vec<u32>` and
+`type Answer = u128`; Python uses `Data: TypeAlias = list[int]` and
+`Answer: TypeAlias = int`. Rust parts accept `&Data` so both can reuse the value
+without moving or copying it. Python passes the same list object to both parts.
+
+The shared Rust runner has one generic type, `Data`, and accepts plain function
+pointers. Python connects its parser and solver signatures with
+`Data = TypeVar("Data")`. The day aliases are concrete types; the runners' `Data`
+parameters describe whichever type that day uses. All instrumentation stays in
+the library; day functions have no decorators or adapter closures.
 
 ## Run
 
