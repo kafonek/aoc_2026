@@ -6,6 +6,7 @@ name = "aoc_2026"
 version = "0.1.0"
 edition = "2024"
 publish = false
+default-run = "aoc_2026"
 
 [dependencies]
 tracing = "0.1.44"

@@ -31,10 +31,11 @@ python/
   pyproject.toml
   uv.lock
 rust/
-  Cargo.toml             Workspace/package with one executable
+  Cargo.toml             Workspace/package; cargo run defaults to main.rs
   Cargo.lock
   src/
-    main.rs              Selects the Rust day you are working on
+    main.rs              Direct read → parse → part1 → print for iteration
+    bin/compare.rs       Instrumented two-part entry point for just recipes
     day01.rs             Plain public parse, part1, part2 functions
     lib.rs               Shared file reader and instrumented pipeline
     telemetry.rs         Timing-tree display
@@ -51,17 +52,19 @@ Each day's functions are ordinary functions, with no tracing decorators:
 - `part1`: structured data → first answer.
 - `part2`: structured data → second answer.
 
-Rust’s `main.rs` selects a day module; Python keeps an entry point in each day
-script. Both select the sample and hand the functions to the shared runner:
-`run("data/samples/day01.txt", parse, part1, part2)`. The runner calls the shared
-`read_file` helper, parses once, and supplies the same data to both solvers.
-Keeping file loading in the runner allows it to instrument every step.
+Rust’s `main.rs` is a small iteration scratchpad. Select a day with the import
+and `DAY` constant, then call `read_file`, `parse`, and the part you are working
+on directly. It reads that day's sample, prints one answer, and does not enable
+tracing, even if `AOC_TRACE` is set. Change `part1` to `part2` when needed.
 
-The libraries show the sequence explicitly: **read → parse → part1 → part2 →
-print**. Rust's generic `Borrow` bound lets a parsed `Vec<u32>` supply a `&[u32]`
-to either solver without copying. Python uses a `TypeVar` for the shared data
-type. There is no custom puzzle trait, directory discovery, or dynamic dispatch
-of days. Rust’s `main.rs` and the Python filename select the day.
+`rust/src/bin/compare.rs` is the separate entry point for just recipes. It selects
+the requested day and passes its plain functions to the shared runner. The
+runner reads once, parses once, then instruments both parts and prints answers.
+Python's day scripts still call their shared runner directly.
+
+The library keeps the file reader and instrumented pipeline reusable. Rust's
+`Borrow` bound lets a parsed vector supply slices to the solvers without copying.
+The day functions stay undecorated; all instrumentation lives in the runner.
 
 ## Run
 
@@ -83,13 +86,14 @@ cargo run --manifest-path rust/Cargo.toml
 uv run --project python python/day01.py
 ```
 
-Or work from `rust/` with `cargo run`, and from `python/` with
-`uv run day01.py`. Each default sample path is resolved relative to the repo,
-so these commands work from either directory. Explicit input paths are relative
-to your current working directory:
+Or work from `rust/` with `cargo run`, and from `python/` with `uv run day01.py`.
+Rust's iteration entry point always uses the selected sample. Its path is based
+on the manifest directory, so it also works when invoked from the repo root.
+
+For full-input runs, use the comparison entry point or just:
 
 ```sh
-cargo run --manifest-path rust/Cargo.toml --release -- data/real/day01.txt
+cargo run --manifest-path rust/Cargo.toml --release --bin compare -- data/real/day01.txt
 uv run --project python python/day01.py data/real/day01.txt
 ```
 
@@ -98,16 +102,14 @@ uv run --project python python/day01.py data/real/day01.txt
 ```sh
 AOC_DAY=day01 AOC_INPUT=data/real/day01.txt just run
 AOC_TRACE=0 just run
-AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release
+AOC_TRACE=1 cargo run --manifest-path rust/Cargo.toml --release --bin compare
 AOC_TRACE=1 uv run --project python python/day01.py
 ```
 
-Explicit day/input arguments override environment defaults. `AOC_DAY` is a
-convenience for just; Rust still runs the module selected in `main.rs`. The
-Rust entry point rejects an `AOC_DAY` mismatch so a recipe cannot silently run
-one Rust puzzle against a different Python puzzle. It does not dispatch days.
-`AOC_INPUT` is supported by both libraries. Without an override, the input is the
-sample. `just run` enables tracing by default; raw commands default to tracing off.
+Explicit recipe arguments override environment defaults. `AOC_DAY` selects the
+day in the comparison entry point; `AOC_INPUT` supplies an input path to the
+shared runners. These settings do not change the iteration scratchpad in
+`main.rs`. `just run` enables tracing; raw comparison commands default to off.
 
 The runners add spans around function calls without modifying those functions:
 
@@ -155,11 +157,11 @@ Use `just run` to inspect answers first. Neither recipe compares them automatica
 ## Add a day and check changes
 
 Add `python/day02.py`, `rust/src/day02.rs`, and the corresponding sample/real
-input files. In `rust/src/main.rs`, change `mod day01`, `use day01 as day`,
-and `stringify!(day01)` to reference `day02`. No `Cargo.toml` edits are needed.
-Expose the new module’s `parse`, `part1`, and `part2` functions with `pub`.
-Then use `cargo run` from `rust/`, or `just run day02` from the repo root.
-The Python entry point supplies its sample path and functions to its runner.
+input files. Export the Rust module with `pub mod day02;` in `rust/src/lib.rs`.
+In `main.rs`, change the day import and `DAY` constant, then iterate with
+`cargo run`. No Cargo manifest changes are needed. When ready for comparison,
+add the day to the match in `rust/src/bin/compare.rs`. Keep `parse`, `part1`, and
+`part2` public. The Python script passes its sample and functions to its runner.
 
 ```sh
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check
