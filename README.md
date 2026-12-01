@@ -11,7 +11,7 @@ performance easy to explore.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python.
   See [installing Python](https://docs.astral.sh/uv/guides/install-python/);
   this project needs Python 3.10+.
-- [just](https://just.systems/man/en/packages.html): `brew install just` or
+- [just](https://just.systems/man/en/packages.html) 1.46+: `brew install just` or
   `cargo install just`.
 - [Hyperfine](https://github.com/sharkdp/hyperfine#installation):
   `brew install hyperfine` or `cargo install hyperfine --locked`.
