@@ -26,18 +26,18 @@ pub fn run<Data>(
     let tracing = telemetry::configure()?;
     let path = input_path(default_path);
 
-    let run_span = tracing.span("run");
-
-    let bytes = {
-        let _read = tracing.span("read");
-        read_file(&path)?
-    };
-    let data = {
-        let _parse = tracing.span("parse");
-        parse(&bytes)?
-    };
-
+    // Span guards end their spans when they leave scope.
+    // We use nested blocks rather than flattening the code and calling drop(guard).
     let (answer1, answer2) = {
+        let _run = tracing.span("run");
+        let bytes = {
+            let _read = tracing.span("read");
+            read_file(&path)?
+        };
+        let data = {
+            let _parse = tracing.span("parse");
+            parse(&bytes)?
+        };
         let _solve = tracing.span("solve");
         let answer1 = {
             let _part1 = tracing.span("part1");
@@ -49,8 +49,6 @@ pub fn run<Data>(
         };
         (answer1, answer2)
     };
-
-    drop(run_span); // Finish the timing tree before printing answers.
 
     println!("Part 1: {answer1}");
     println!("Part 2: {answer2}");
