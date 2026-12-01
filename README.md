@@ -100,14 +100,18 @@ caching and scheduling can make reruns look quite different. Parse and solve
 timings are generally more consistent, though tiny inputs still produce noise.
 Use `just bench` for repeated wall-clock comparisons between the languages.
 
-Use `just bench <day>` for repeated whole-process time and memory comparisons:
+Use `just bench <day>` for repeated whole-process time and memory comparisons.
+It defaults to the real input; `just run <day>` defaults to the sample. An
+explicit input path or `AOC_INPUT` overrides either default:
 
 ```sh
 just bench day01
 just bench day01 data/real/day01.txt 30
+just bench day01 data/samples/day01.txt
 ```
 
-Actual output from a local `just bench day01` (build status omitted):
+Actual output from a local `just bench day01 data/samples/day01.txt`
+(sample benchmark; build status omitted):
 
 ```text
 Benchmark 1: Rust (10 runs)

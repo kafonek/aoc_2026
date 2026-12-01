@@ -17,7 +17,7 @@ run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day + "
     uv run --project python "python/$1.py" "$2"
 
 # Compare whole-process runtime and memory with Hyperfine.
-bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/samples/" + day + ".txt") repeats="10":
+bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".txt") repeats="10":
     #!/usr/bin/env bash
     set -euo pipefail
     # Always disable span recording/export during benchmarks.
