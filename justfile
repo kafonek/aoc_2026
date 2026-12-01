@@ -1,14 +1,14 @@
 set positional-arguments
 
 # Run both implementations (optional input path).
-run day input=("src/" + replace(day, "day", "day_") + "/sample_" + replace(day, "day", "") + ".txt"):
+run day input=("src/" + replace(day, "day", "day_") + "/sample_data.txt"):
     #!/usr/bin/env bash
     set -euo pipefail
     cargo run --quiet --bin "$1" -- "$2"
     uv run "src/day_${1#day}/solve.py" "$2"
 
 # Compare release Rust and Python with Hyperfine (optional input and run count).
-bench day input=("src/" + replace(day, "day", "day_") + "/sample_" + replace(day, "day", "") + ".txt") repeats="10":
+bench day input=("src/" + replace(day, "day", "day_") + "/sample_data.txt") repeats="10":
     #!/usr/bin/env bash
     set -euo pipefail
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }

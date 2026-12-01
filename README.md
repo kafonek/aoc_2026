@@ -35,11 +35,11 @@ aoc_2026/
   src/
     lib.rs                Shared Rust input loading
     day_01/
-      solve.rs            Rust parsing, part 1, entry point, and unit tests
+      solve.rs            Rust parsing, both parts, entry point, and unit tests
       solve.py            Matching Python implementation
       test_solve.py       Python unit tests
-      sample_01.txt       Supplied sample input, committed
-      kafonek_01.txt      Personal input, ignored by Git
+      sample_data.txt       Supplied sample input, committed
+      real_data.txt      Input for kafonek’s account, committed
       README.md           Algorithm walkthrough and teaching topics
 ```
 
@@ -50,8 +50,7 @@ The root uv project manages the environment without building a Python package.
 Cargo is Rust's build and package tool. Our workspace starts with one package.
 `src/lib.rs` is its shared library, and each day's `solve.rs` is registered as a
 binary in `Cargo.toml`. Cargo selects the day, so we do not need a dispatching
-`src/main.rs`. Each day has one executable. Add part 2 when it is available,
-reusing parsed input where appropriate.
+`src/main.rs`. Each day has one executable. Both parts reuse the parsed input.
 
 Keep day-specific parsing and data structures with the solution: those are part
 of the lesson. Extract shared helpers when repetition makes them useful.
@@ -62,12 +61,13 @@ From the repository root:
 
 ```sh
 just run day01
-just run day01 src/day_01/kafonek_01.txt
+just run day01 src/day_01/real_data.txt
 ```
 
-The sample prints `Part 1: 186276` in each language. Both programs default to
-`sample_01.txt`; pass a personal input path explicitly. Personal inputs are not
-included in a clone of the repository.
+The sample prints `Part 1: 186276` and `Part 2: 193050` in each language. Both programs default to
+`sample_data.txt`; pass `src/day_01/real_data.txt` explicitly for the full input.
+The committed `real_data.txt` belongs to **kafonek’s Advent of Code account**;
+your account may receive different input and answers.
 
 You can run either language directly, without just:
 
@@ -78,13 +78,13 @@ uv run src/day_01/solve.py
 
 Both accept an optional input path. Start with the
 [Day 1 walkthrough](src/day_01/README.md) for frequency counting, sorting, and
-how those ideas map to Rust. Part 2 will be added when its prompt is available.
+how those ideas map to Rust. Both parts use the same input file.
 
 ## Compare performance
 
 ```sh
 just bench day01
-just bench day01 src/day_01/kafonek_01.txt 20
+just bench day01 src/day_01/real_data.txt 20
 ```
 
 The recipe builds release Rust and prepares the uv environment, then checks
@@ -118,8 +118,9 @@ promised speedup and no PyO3 integration.
    path = "src/day_02/solve.rs"
    ```
 
-3. Commit `sample_02.txt` and use it as the default input in both programs.
-   Save personal input to `src/day_02/kafonek_02.txt` (ignored by Git).
+3. Commit `sample_data.txt` and use it as the default input in both programs.
+   Save the full input to `src/day_02/real_data.txt` and document its account
+   provenance when committing it.
 4. Explain the problem decomposition, trace a small example, and connect it to
    Rust concepts in the day's README. Link the puzzle rather than copying it.
 5. Run `just run day02`, then `just bench day02` when ready to compare timings.

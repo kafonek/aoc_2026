@@ -37,9 +37,10 @@ data models, and measured runtime using effectively the same algorithm.
 ## Repository conventions
 
 - One root Rust package and workspace, with explicit `[[bin]]` entries per day.
-- Colocate each day's `solve.rs`, `solve.py`, `test_solve.py`, `sample_NN.txt`,
+- Colocate each day's `solve.rs`, `solve.py`, `test_solve.py`, `sample_data.txt`,
   and teaching `README.md` in `src/day_NN/`.
-- Personal puzzle inputs: `src/day_NN/kafonek_NN.txt` (ignored by Git).
+- Real puzzle inputs: `src/day_NN/real_data.txt`, committed with the user's
+  authorization. Document whose account the input belongs to in the README.
 - Shared Rust utilities: `src/lib.rs`. Keep puzzle-specific parsing with its day;
   extract helpers only when repetition justifies them.
 - Python is a non-packaged uv project configured in root `pyproject.toml`.
@@ -54,7 +55,7 @@ data models, and measured runtime using effectively the same algorithm.
   when their benefit outweighs the extra concept learners must understand.
 - Run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`, and `uv run python -m unittest discover -s src/day_NN` for each implemented day.
-- Never commit personal inputs, session cookies, credentials, or generated builds.
+- Never commit session cookies, credentials, or generated builds.
 
 ## Friends (agent DMs)
 
