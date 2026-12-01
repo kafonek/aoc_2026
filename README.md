@@ -132,9 +132,9 @@ for `data/samples/<day>.txt`. The recipes do not accept custom input paths:
 
 ```sh
 just bench day01
-just bench day01 "" 30                 # Real input, 30 runs
+just bench day01 --runs 30                 # Real input, 30 runs
 just bench day01 --sample
-just bench day01 --sample 30
+just bench day01 --sample --runs 30
 ```
 
 Example sample benchmark output (equivalent to `just bench day01 --sample`)
