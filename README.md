@@ -143,9 +143,45 @@ python/day02.py
 rust/src/bin/day02.rs
 ```
 
+You do **not** need both parts implemented to start iterating. Begin with
+`parse`, print the resulting data, then implement and call `part1`. Add `part2`
+when you reach it; no placeholder or dummy answer is needed.
+
+While working on part 1, your Rust entry point can call it directly:
+
+```rust
+use std::{error::Error, path::Path};
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../data/samples/day01.txt");
+    let bytes = aoc_2026::read_file(&path)?;
+    let data = parse(&bytes)?;
+    println!("{}", part1(&data));
+    Ok(())
+}
+```
+
+The Python equivalent is:
+
+```python
+from pathlib import Path
+from lib import read_file
+
+if __name__ == "__main__":
+    path = Path(__file__).resolve().parents[1] / "data/samples/day01.txt"
+    data = parse(read_file(path))
+    print(part1(data))
+```
+
+These temporary entry points read the sample directly and skip the tracing
+runner. To inspect parsing before writing any solver, replace the answer print
+with `println!("{data:?}")` in Rust or `print(data)` in Python. Change `day01` to
+the day you are working on.
+
 Define a `Data` alias for the parsed representation and an `Answer` alias for
 the result. Day 1 uses `Vec<u32>` and `u128` in Rust, and `list[int]` and `int`
-in Python. Implement `parse`, `part1`, and `part2` as ordinary functions:
+in Python. As you implement each function, use these signatures:
 
 | Function | Rust signature for day 1 | Python signature for day 1 |
 | --- | --- | --- |
@@ -155,8 +191,9 @@ in Python. Implement `parse`, `part1`, and `part2` as ordinary functions:
 
 Parsing includes decoding UTF-8. Rust borrows the data for each part; Python
 passes the same object to both functions. Keep the input unchanged so both
-parts can reuse it. The entry point passes the sample path and functions to
-the shared runner, as in day 1:
+parts can reuse it. **Once both parts are ready**, switch the entry point to
+the shared runner for the standard answer output, input-path handling, and
+tracing, as in the completed day 1:
 
 ```rust
 fn main() -> Result<(), Box<dyn Error>> {
@@ -183,19 +220,26 @@ Or, from `rust/`:
 
 ```sh
 cargo run --bin day01
-cargo run --release --bin day01 -- ../data/real/day01.txt
 ```
 
 From `python/`:
 
 ```sh
 uv run day01.py
+```
+
+Raw Rust commands use a debug build unless you add `--release`. After connecting
+the shared runner, you can also pass a different input path:
+
+```sh
+# From rust/
+cargo run --release --bin day01 -- ../data/real/day01.txt
+# From python/
 uv run day01.py ../data/real/day01.txt
 ```
 
-Raw Rust commands use a debug build unless you add `--release`. Default sample
-paths resolve relative to the repository; explicit paths resolve relative to
-your working directory.
+Default sample paths resolve relative to the repository; explicit paths resolve
+relative to your working directory.
 
 Check formatting and Rust lint warnings from the repository root:
 
