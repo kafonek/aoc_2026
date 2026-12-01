@@ -58,14 +58,14 @@ Keep puzzle-specific parsing in the day's file.
 
 ```sh
 just run day01
-just run day01 --release
-just run day01 src/day_01/real_data.txt --release
+just run day01 src/day_01/real_data.txt
 ```
 
-`--release` selects optimized Rust; Python runs normally. Put this flag after
-the day. Both programs print answers under language headers for you to compare.
+`just run` always builds optimized release Rust; Python runs normally.
+Both programs print answers under language headers for you to compare.
+For a debug Rust build while developing, use `cargo run --bin day01` directly.
 `just run` enables tracing by default. Raw commands leave it off unless you
-set `AOC_TRACE=1`. Use release Rust when comparing languages.
+set `AOC_TRACE=1`.
 
 Use `just bench` for repeated whole-process benchmarks.
 The sample answers are `186276` and `193050`; the full input answers are
@@ -108,7 +108,7 @@ reuse paths containing spaces in its shell commands.
 ```sh
 AOC_TRACE=1 cargo run --release --bin day01
 AOC_TRACE=1 uv run python -m src.day_01.solve
-AOC_TRACE=0 just run day01 --release
+AOC_TRACE=0 just run day01
 ```
 
 Both languages produce this span structure:

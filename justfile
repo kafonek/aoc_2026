@@ -2,34 +2,20 @@
 # Pass recipe arguments to Bash as $1, $2, etc., preserving spaces in paths.
 set positional-arguments
 
-# Run both languages; optional input and --release (after the day).
-run day=env("AOC_DAY", "day01") *args:
+# Run both languages with tracing; Rust always uses an optimized release build.
+run day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt"):
     #!/usr/bin/env bash
-    set -eo pipefail
-    # The first argument is the day; shift leaves optional flags/input in "$@".
-    day="$1"
-    shift
-    # ${day#day} removes the "day" prefix: day01 becomes 01.
-    # Use AOC_INPUT if set, otherwise this day's sample.
-    input="${AOC_INPUT:-src/day_${day#day}/sample_data.txt}"
-    # The array is empty for debug builds, or contains --release.
-    cargo_flags=()
-    for arg in "$@"; do
-        case "$arg" in
-            --release) cargo_flags+=(--release) ;;
-            --*) echo "Unknown option: $arg" >&2; exit 1 ;;
-            *) input="$arg" ;;
-        esac
-    done
+    set -euo pipefail
     # Show spans by default; AOC_TRACE=0 just run disables them.
     export AOC_TRACE="${AOC_TRACE:-1}"
-    # Equivalent to: cargo run --bin day01 [--release] -- <input>
+    # Equivalent to: cargo run --release --bin day01 -- <input>
     echo "Rust:"
-    cargo run --quiet "${cargo_flags[@]}" --bin "$day" -- "$input"
+    cargo run --quiet --release --bin "$1" -- "$2"
+    # ${1#day} removes the "day" prefix: day01 becomes 01.
     # Equivalent to: uv run python -m src.day_01.solve <input>
     echo
     echo "Python:"
-    uv run python -m "src.day_${day#day}.solve" "$input"
+    uv run python -m "src.day_${1#day}.solve" "$2"
 
 # Compare whole-process runtime and memory with Hyperfine.
 bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "src/" + replace(day, "day", "day_") + "/sample_data.txt") repeats="10":
