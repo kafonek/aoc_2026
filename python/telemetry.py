@@ -1,17 +1,16 @@
 """Opt-in local OpenTelemetry output; no collector or network exporter."""
 
+from contextlib import nullcontext
 import os
 import sys
 
-from opentelemetry import trace
+def disabled_span(_name: str):
+    return nullcontext()
 
 
-tracer = trace.get_tracer("aoc_2026")
-
-
-def configure_tracing() -> None:
+def configure_tracing():
     if os.environ.get("AOC_TRACE") != "1":
-        return
+        return disabled_span
 
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult, SimpleSpanProcessor
@@ -42,4 +41,4 @@ def configure_tracing() -> None:
 
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(TimingTree()))
-    trace.set_tracer_provider(provider)
+    return provider.get_tracer("aoc_2026").start_as_current_span

@@ -1,8 +1,42 @@
 //! Render completed spans as one small timing tree for this synchronous runner.
 
-use std::time::Instant;
+use std::{env, error::Error, time::Instant};
 use tracing::{Id, Subscriber, span::Attributes};
+use tracing_subscriber::prelude::*;
 use tracing_subscriber::{Layer, layer::Context, registry::LookupSpan};
+
+/// Keeps span creation disabled entirely during benchmark runs.
+pub struct Tracing {
+    enabled: bool,
+}
+
+pub fn configure() -> Result<Tracing, Box<dyn Error>> {
+    let enabled = env::var("AOC_TRACE").as_deref() == Ok("1");
+    if enabled {
+        tracing_subscriber::registry().with(TimingTree).try_init()?;
+    }
+    Ok(Tracing { enabled })
+}
+
+impl Tracing {
+    /// The returned guard closes the span when its block ends.
+    pub fn span(&self, name: &str) -> Option<tracing::span::EnteredSpan> {
+        if !self.enabled {
+            return None;
+        }
+        // tracing requires static callsites; keep its macros out of the pipeline.
+        let span = match name {
+            "run" => tracing::info_span!("run"),
+            "read" => tracing::info_span!("read"),
+            "parse" => tracing::info_span!("parse"),
+            "solve" => tracing::info_span!("solve"),
+            "part1" => tracing::info_span!("part1"),
+            "part2" => tracing::info_span!("part2"),
+            _ => panic!("unknown pipeline span: {name}"),
+        };
+        Some(span.entered())
+    }
+}
 
 struct Timing {
     started: Instant,

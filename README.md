@@ -133,6 +133,11 @@ startup, CLI setup, and answer printing. These are illustrative single-run
 measurements, not stable benchmark averages. Tracing does not attribute memory
 to individual spans.
 
+The pipeline uses ordinary scopes: Rust's `tracing.span("parse")` returns a
+guard that closes when its block ends; Python uses `with span("parse")`.
+Tracing configuration and Rust's required tracing macros live in the telemetry
+files, leaving the runner free of nested closures and tracing macros.
+
 The display code lives in each language's telemetry file. Rust uses a subscriber
 layer for synchronous spans; Python uses OpenTelemetry's span API and a local
 exporter. See [Rust tracing](https://docs.rs/tracing/latest/tracing/) and
@@ -145,8 +150,10 @@ just bench day01 data/real/day01.txt 30
 ```
 
 The recipe builds release Rust and prepares Python before timing, then forces
-`AOC_TRACE=0`. No spans are recorded/exported, though disabled API checks/imports
-still have overhead. Hyperfine launches executables directly with `--shell=none`,
+`AOC_TRACE=0`. Rust returns no span guard before calling the tracing API. Python uses
+standard-library `nullcontext` blocks and does not import OpenTelemetry at all.
+Small helper calls/branches remain; this is not a separately compiled,
+completely uninstrumented program. Hyperfine launches executables directly with `--shell=none`,
 performs three warm-ups, then the requested number of runs (default 10).
 
 It reports whole-process wall time and, with Hyperfine 2.0+, memory usage.

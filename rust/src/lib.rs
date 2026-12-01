@@ -6,8 +6,6 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use tracing::info_span;
-use tracing_subscriber::prelude::*;
 
 mod telemetry;
 
@@ -25,12 +23,38 @@ pub fn run<Data>(
     part1: fn(&Data) -> Result<u128, &'static str>,
     part2: fn(&Data) -> Result<u128, &'static str>,
 ) -> Result<(), Box<dyn Error>> {
-    if env::var("AOC_TRACE").as_deref() == Ok("1") {
-        tracing_subscriber::registry()
-            .with(telemetry::TimingTree)
-            .try_init()?;
-    }
-    let path = env::args_os()
+    let tracing = telemetry::configure()?;
+    let path = input_path(default_path);
+
+    let (answer1, answer2) = {
+        let _run = tracing.span("run");
+        let bytes = {
+            let _read = tracing.span("read");
+            read_file(&path)?
+        };
+        let data = {
+            let _parse = tracing.span("parse");
+            parse(&bytes)?
+        };
+        let _solve = tracing.span("solve");
+        let answer1 = {
+            let _part1 = tracing.span("part1");
+            part1(&data)?
+        };
+        let answer2 = {
+            let _part2 = tracing.span("part2");
+            part2(&data)?
+        };
+        (answer1, answer2)
+    };
+
+    println!("Part 1: {answer1}");
+    println!("Part 2: {answer2}");
+    Ok(())
+}
+
+fn input_path(default_path: &str) -> PathBuf {
+    env::args_os()
         .nth(1)
         .or_else(|| env::var_os("AOC_INPUT"))
         .map(PathBuf::from)
@@ -38,19 +62,5 @@ pub fn run<Data>(
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .join("..")
                 .join(default_path)
-        });
-
-    let (answer1, answer2) = info_span!("run", language = "rust").in_scope(|| {
-        let bytes = info_span!("read", path = %path.display()).in_scope(|| read_file(&path))?;
-        let data = info_span!("parse", input_bytes = bytes.len()).in_scope(|| parse(&bytes))?;
-        info_span!("solve").in_scope(|| {
-            let answer1 = info_span!("part1").in_scope(|| part1(&data))?;
-            let answer2 = info_span!("part2").in_scope(|| part2(&data))?;
-            Ok::<_, Box<dyn Error>>((answer1, answer2))
         })
-    })?;
-
-    println!("Part 1: {answer1}");
-    println!("Part 2: {answer2}");
-    Ok(())
 }
