@@ -20,8 +20,8 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
 pub fn run<Data>(
     default_path: &str,
     parse: fn(&[u8]) -> Result<Data, Box<dyn Error>>,
-    part1: fn(&Data) -> Result<u128, &'static str>,
-    part2: fn(&Data) -> Result<u128, &'static str>,
+    part1: fn(&Data) -> u128,
+    part2: fn(&Data) -> u128,
 ) -> Result<(), Box<dyn Error>> {
     let tracing = telemetry::configure()?;
     let path = input_path(default_path);
@@ -41,11 +41,11 @@ pub fn run<Data>(
         let _solve = tracing.span("solve");
         let answer1 = {
             let _part1 = tracing.span("part1");
-            part1(&data)?
+            part1(&data)
         };
         let answer2 = {
             let _part2 = tracing.span("part2");
-            part2(&data)?
+            part2(&data)
         };
         (answer1, answer2)
     };
