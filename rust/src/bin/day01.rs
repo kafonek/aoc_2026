@@ -12,33 +12,35 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     Ok(ids)
 }
 
-fn count_ids(ids: &[u32]) -> HashMap<u32, usize> {
+fn part1(ids: &Data) -> Answer {
     let mut counts = HashMap::new();
     for &id in ids {
         let count = counts.entry(id).or_insert(0_usize);
         *count += 1;
     }
 
-    counts
-}
-
-fn part1(ids: &Data) -> Answer {
-    let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
+    let mut counts: Vec<(u32, usize)> = counts.into_iter().collect();
     // Most frequent first; smaller ID first if counts tie.
-    ranked_ids.sort_by_key(|&(id, count)| (Reverse(count), id));
+    counts.sort_by_key(|&(id, count)| (Reverse(count), id));
     let mut product = 1_u128;
-    for &(id, _) in ranked_ids.iter().take(3) {
+    for &(id, _) in counts.iter().take(3) {
         product *= u128::from(id);
     }
     product
 }
 
 fn part2(ids: &Data) -> Answer {
-    let mut ranked_ids: Vec<(u32, usize)> = count_ids(ids).into_iter().collect();
+    let mut counts = HashMap::new();
+    for &id in ids {
+        let count = counts.entry(id).or_insert(0_usize);
+        *count += 1;
+    }
+
+    let mut counts: Vec<(u32, usize)> = counts.into_iter().collect();
     // Least frequent first; smaller ID first if counts tie.
-    ranked_ids.sort_by_key(|&(id, count)| (count, id));
+    counts.sort_by_key(|&(id, count)| (count, id));
     let mut product = 1_u128;
-    for &(id, _) in ranked_ids.iter().take(3) {
+    for &(id, _) in counts.iter().take(3) {
         product *= u128::from(id);
     }
     product
