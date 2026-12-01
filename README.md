@@ -1,141 +1,143 @@
 # Advent of Code 2026 · Python + Rust
 
-Learn Rust by solving problems in small, explainable steps, with a matching
-Python implementation alongside each Rust solution. Readability comes first;
-performance comparisons use the same underlying approach.
+Learn Rust through readable solutions paired with the same approach in Python.
+Each day keeps its code and input together; teaching discussions live in our
+group chats.
 
 ## Install the tools
 
-- [Rust and Cargo via rustup](https://rust-lang.org/install): install the stable
-  toolchain. This project uses Rust's 2024 edition (Rust 1.85 or newer).
-- [uv](https://docs.astral.sh/uv/getting-started/installation/): manages the Python
-  environment. Follow its [Python installation guide](https://docs.astral.sh/uv/guides/install-python/)
-  if you need Python; `uv python install 3.14` installs a supported version.
-  The project supports Python 3.10 or newer.
-- [just](https://just.systems/man/en/packages.html): runs the two recipes in our
-  `justfile`. For example, use `brew install just` on macOS or `cargo install just`
-  after installing Rust. The linked guide covers other platforms.
-- [Hyperfine](https://github.com/sharkdp/hyperfine#installation): benchmarks the
-  two programs. Install with `brew install hyperfine` or `cargo install hyperfine --locked`.
+- [Rust and Cargo](https://rust-lang.org/install) via rustup: use stable Rust
+  (1.85+ for the 2024 edition).
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python.
+  See [installing Python](https://docs.astral.sh/uv/guides/install-python/);
+  `uv python install 3.14` installs a supported version. This repo needs 3.10+.
+- [just](https://just.systems/man/en/packages.html): `brew install just` or
+  `cargo install just`.
+- [Hyperfine](https://github.com/sharkdp/hyperfine#installation):
+  `brew install hyperfine` or `cargo install hyperfine --locked`.
 
-Run `uv sync` from the repository root to create `.venv` from `uv.lock`.
-There are no third-party Python or Rust dependencies yet. The just recipes use
-Bash; on Windows, use WSL.
+Run `uv sync` in the repository root. There are no third-party Python or Rust
+library dependencies. Recipes use Bash; on Windows, use WSL.
 
-## The first lesson: a place for everything
+## Structure
 
 ```text
-aoc_2026/
-  Cargo.toml              One Rust package in a workspace; named binaries per day
-  Cargo.lock              Rust dependency lockfile
-  pyproject.toml          Non-packaged Python project managed by uv
-  uv.lock                 Python dependency lockfile
-  justfile                Two commands: run and bench
-  AGENTS.md               Teaching and implementation guidance
-  src/
-    lib.rs                Shared Rust input loading
-    day_01/
-      solve.rs            Rust parsing, both parts, entry point, and unit tests
-      solve.py            Matching Python implementation
-      test_solve.py       Python unit tests
-      sample_data.txt       Supplied sample input, committed
-      real_data.txt      Input for kafonek’s account, committed
-      README.md           Algorithm walkthrough and teaching topics
+Cargo.toml              One workspace/package, one named Rust binary per day
+pyproject.toml          Non-packaged uv project
+justfile                run and bench recipes
+src/
+  lib.rs                Shared Rust input, output, and timing helper
+  lib.py                Matching Python helper
+  day_01/
+    solve.rs            Parsing and solving, plus Rust unit tests
+    solve.py            Matching Python parsing and solving
+    sample_data.txt     Supplied sample, used by default
+    real_data.txt       Full input for kafonek’s account
 ```
 
-Each day keeps the problem, both implementations, and input together. Python
-files run directly: no nested package or `PYTHONPATH` configuration is needed.
-The root uv project manages the environment without building a Python package.
+Both input files are committed. `real_data.txt` belongs to **kafonek’s Advent of
+Code account**; your account may have different input and answers.
 
-Cargo is Rust's build and package tool. Our workspace starts with one package.
-`src/lib.rs` is its shared library, and each day's `solve.rs` is registered as a
-binary in `Cargo.toml`. Cargo selects the day, so we do not need a dispatching
-`src/main.rs`. Each day has one executable. Both parts reuse the parsed input.
+The shared helpers read bytes, decode UTF-8, call the day's parser, then pass
+the parsed data to its solver. Day 1 parses into `Vec<u32>` in Rust and
+`list[int]` in Python. Both parts borrow/reuse this input without changing it.
+The solver returns a pair of answers; the helper prints them consistently.
 
-Keep day-specific parsing and data structures with the solution: those are part
-of the lesson. Extract shared helpers when repetition makes them useful.
+Rust's helper is generic over the parsed type `T`; Python expresses the same
+relationship with a `TypeVar`. Each day supplies ordinary parsing and solving
+functions. This gives us common timing without a custom puzzle trait hierarchy.
+Keep puzzle-specific parsing in the day's file.
 
-## Run both languages
-
-From the repository root:
+## Run
 
 ```sh
 just run day01
-just run day01 src/day_01/real_data.txt
+just run day01 --release
+just run day01 src/day_01/real_data.txt --release --timings
 ```
 
-The sample prints `Part 1: 186276` and `Part 2: 193050` in each language. Both programs default to
-`sample_data.txt`; pass `src/day_01/real_data.txt` explicitly for the full input.
-The committed `real_data.txt` belongs to **kafonek’s Advent of Code account**;
-your account may receive different input and answers.
+`--release` selects optimized Rust; Python runs normally. `--timings` displays
+phase times for one execution of each program. Put these flags after the day.
+The sample answers are `186276` and `193050`; the full input answers are
+`64195560` and `294123312`.
 
-You can run either language directly, without just:
+Use either toolchain directly when you want to see exactly what runs:
 
 ```sh
-cargo run --bin day01
-uv run src/day_01/solve.py
+cargo run --release --bin day01 -- src/day_01/real_data.txt --timings
+uv run python -m src.day_01.solve src/day_01/real_data.txt --timings
 ```
 
-Both accept an optional input path. Start with the
-[Day 1 walkthrough](src/day_01/README.md) for frequency counting, sorting, and
-how those ideas map to Rust. Both parts use the same input file.
+Python's `-m` runs the day as a module from the repository root so it can import
+`src.lib`, without path manipulation or a `PYTHONPATH` setting. Cargo finds the
+Rust executable through its explicit `[[bin]]` entry. Our binary is named
+`day01`, not `day-01`.
 
-## Compare performance
+## Environment-variable alternatives
 
 ```sh
-just bench day01
-just bench day01 src/day_01/real_data.txt 20
+AOC_DAY=day01 AOC_INPUT=src/day_01/real_data.txt just run
+AOC_DAY=day01 AOC_INPUT=src/day_01/real_data.txt just bench
+AOC_INPUT=src/day_01/real_data.txt cargo run --release --bin day01
+AOC_INPUT=src/day_01/real_data.txt uv run python -m src.day_01.solve
 ```
 
-The recipe builds release Rust and prepares the uv environment, then checks
-that both programs print matching answers. Hyperfine performs three warm-up
-runs followed by 10 measured runs per language (or the count you provide),
-reporting timing statistics and a relative comparison.
+`AOC_DAY` is a default for just, not a Cargo feature. The recipe still calls
+`cargo run --bin day01` and the corresponding Python module. `AOC_INPUT` is
+understood by both the recipes and shared program helpers. Explicit day/input
+arguments override environment defaults; otherwise the default day is `day01`
+and the default input is that day's sample.
 
-These are **whole-program timings**: process startup, file reading, parsing,
-and solving the implemented parts are included. Hyperfine discards program output during
-measurement and corrects for the intermediate Bash shell's startup time.
-Compilation, uv startup, and environment setup are outside the measured commands.
-The Python command uses the uv project's interpreter directly. The Rust build
-explicitly uses `target/` so its executable has a predictable location.
+Explicit commands are easiest to follow in examples and copy into a chat.
+Environment variables are useful when repeating commands for the same day or
+input. The benchmark also exports them internally so Hyperfine can safely
+reuse paths containing spaces in its shell commands.
 
-When sharing results, include the input size, machine details, `rustc --version`,
-and `uv run python --version` alongside Hyperfine's report.
+## Benchmark
 
-Tiny examples mostly measure overhead. Use meaningful input sizes and matching
-algorithms before drawing conclusions about language performance. There is no
-promised speedup and no PyO3 integration.
+```sh
+just bench day01 src/day_01/real_data.txt 30
+```
 
-## Add a puzzle day
+Rust is compiled in release mode and uv prepares its interpreter before any
+measurement. The recipe checks matching answers, then prints two views:
 
-1. Create `src/day_02/` with `solve.rs`, `solve.py`, tests, and a teaching README.
-   Use day 1 as a guide; keep matching parsing and solving functions.
-2. Add a binary entry to the root `Cargo.toml`:
+| Measurement | What it includes |
+| --- | --- |
+| Read bytes | Open the input, read its bytes, and close it |
+| Decode + parse | Convert UTF-8 bytes to text and build the day's data structure |
+| Solve both parts | Run both parts on already parsed data |
+| In-process total | Read + decode/parse + solve, including timer overhead |
+| Hyperfine whole-process | Startup, imports/CLI handling, all phases, output, cleanup, and shutdown |
 
-   ```toml
-   [[bin]]
-   name = "day02"
-   path = "src/day_02/solve.rs"
-   ```
+Phase values are arithmetic means over the requested repetitions in one
+process (default 10). Reading and parsing happen afresh each repetition;
+solving never includes them. Add read and parse times to measure the complete
+file-to-data-structure step. In-process total excludes CLI setup, answer printing,
+and final input cleanup. Rust uses `black_box` to keep the measured work observable.
 
-3. Commit `sample_data.txt` and use it as the default input in both programs.
-   Save the full input to `src/day_02/real_data.txt` and document its account
-   provenance when committing it.
-4. Explain the problem decomposition, trace a small example, and connect it to
-   Rust concepts in the day's README. Link the puzzle rather than copying it.
-5. Run `just run day02`, then `just bench day02` when ready to compare timings.
-   Pass a personal input path as the second argument when needed.
+Hyperfine separately measures fresh processes, with three warm-ups and the
+requested number of measured runs. It discards output and corrects for Bash
+startup. Compilation and uv setup are excluded. The gap between phase totals
+and whole-process timings helps explain runtime overhead, but these are separate
+experiments: subtracting their means is only an approximation.
 
-## Development checks
+Repeated file reads usually hit the operating system cache; these are not
+cold-disk benchmarks. Tiny Rust phases are sensitive to clock overhead and noise.
+Record versions, machine, input size, and repeat count when sharing comparisons.
 
-There is no test recipe; use the tools directly:
+## Add a day and check changes
+
+Add `src/day_02/solve.rs`, `solve.py`, and input files. Register `day02` in the
+root `Cargo.toml` with `path = "src/day_02/solve.rs"`. Use the shared `run` helpers
+in the entry points and set the day's default sample path.
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-uv run python -m unittest discover -s src/day_01
+just run day01
 ```
 
-Run Python discovery separately for each implemented day's directory. Rust unit
-tests live beside each solution. Use `cargo fmt --all` to apply Rust formatting.
+There are no Python test files or test recipe. Rust keeps unit tests next to
+its solution; the benchmark checks matching output between both languages.

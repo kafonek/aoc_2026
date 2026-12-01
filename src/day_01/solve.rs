@@ -41,11 +41,9 @@ fn multiply_first_three(ranked_ids: &[(u32, usize)]) -> Result<u128, &'static st
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let input = aoc_2026::read_input("src/day_01/sample_data.txt")?;
-    let ids = parse(&input)?;
-    println!("Part 1: {}", part1(&ids)?);
-    println!("Part 2: {}", part2(&ids)?);
-    Ok(())
+    aoc_2026::run("src/day_01/sample_data.txt", parse, |ids| {
+        Ok((part1(ids)?, part2(ids)?))
+    })
 }
 
 #[cfg(test)]

@@ -1,7 +1,8 @@
 """Day 1: multiply the three most and least frequent container IDs."""
 
-import argparse
 from pathlib import Path
+
+from src.lib import run
 
 
 def parse(text: str) -> list[int]:
@@ -44,15 +45,11 @@ def multiply_first_three(ranked_ids: list[tuple[int, int]]) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "input_path", type=Path, nargs="?",
-        default=Path(__file__).with_name("sample_data.txt"),
+    run(
+        Path(__file__).with_name("sample_data.txt"),
+        parse,
+        lambda ids: (part1(ids), part2(ids)),
     )
-    args = parser.parse_args()
-    ids = parse(args.input_path.read_text())
-    print(f"Part 1: {part1(ids)}")
-    print(f"Part 2: {part2(ids)}")
 
 
 if __name__ == "__main__":
