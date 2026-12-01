@@ -128,13 +128,14 @@ timings are generally more consistent, though tiny inputs still produce noise.
 Use `just bench` for repeated wall-clock comparisons between the languages.
 
 Use `just bench <day>` for repeated whole-process time and memory comparisons.
-Like `just run`, it defaults to real input. An explicit input path or
+Like `just run`, it defaults to real input and accepts `--sample` for sample input. An explicit input path or
 `AOC_INPUT` overrides either default:
 
 ```sh
 just bench day01
 just bench day01 data/real/day01.txt 30
-just bench day01 data/samples/day01.txt
+just bench day01 --sample
+just bench day01 --sample 30
 ```
 
 Actual output from a local `just bench day01 data/samples/day01.txt`

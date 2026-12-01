@@ -30,6 +30,10 @@ bench day=env("AOC_DAY", "day01") input=env("AOC_INPUT", "data/real/" + day + ".
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
     day="$1"
     input="$2"
+    # Match run: --sample selects this day's sample instead of real input.
+    if [[ "$input" == "--sample" ]]; then
+        input="data/samples/$day.txt"
+    fi
     script="python/$day.py"
     # Build and locate Python before timing; benchmark the executables directly.
     cargo build --manifest-path rust/Cargo.toml --release --target-dir rust/target --bin "$day"
