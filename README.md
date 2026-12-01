@@ -95,6 +95,11 @@ overhead; do not add parent and child durations together. The root excludes
 process startup and answer printing. These are single-run observations, useful
 for seeing where work happens rather than establishing reliable speed ratios.
 
+`just run` timings can be misleading, particularly for file reading: filesystem
+caching and scheduling can make reruns look quite different. Parse and solve
+timings are generally more consistent, though tiny inputs still produce noise.
+Use `just bench` for repeated wall-clock comparisons between the languages.
+
 Use `just bench <day>` for repeated whole-process time and memory comparisons:
 
 ```sh
