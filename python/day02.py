@@ -3,7 +3,7 @@
 from collections import Counter
 from enum import IntEnum
 from functools import cache
-from itertools import cycle
+from itertools import chain, cycle
 from typing import TypeAlias
 
 from lib import run
@@ -66,14 +66,18 @@ def part2(program: Data) -> Answer:
     # For example, "rybryb" gives us two reds, two yellows, and two blues.
     bag = Counter(program)
 
-    # Use color groups in greedy order: red, violet, blue, green, yellow, orange.
-    # Skipping absent colors preserves that order around the cycle.
-    color_groups = sorted(bag, key=Color.RED.forward_distance_to, reverse=True)
+    # Repeating a color gives the longest move: a full lap of six steps.
+    # Use up that color, then switch to the furthest available color.
+    # Each group adds the distance to reach it, plus six per remaining instruction.
+    # Starting at red, this visits red first, then the other colors in reverse order.
+    greedy_order = chain((Color.RED,), (color for color in reversed(Color) if color != Color.RED))
 
     current_color = Color.RED
     total_distance = 0
-    for color in color_groups:
+    for color in greedy_order:
         instruction_count = bag[color]
+        if instruction_count == 0:
+            continue  # Skip colors with no instructions.
 
         # Reach this color, then use its remaining instructions for full laps.
         total_distance += current_color.forward_distance_to(color)

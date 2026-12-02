@@ -1,7 +1,7 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
 use cached::macros::cached;
-use std::{cmp::Reverse, collections::HashMap, error::Error};
+use std::{collections::HashMap, error::Error};
 use strum::{EnumCount, EnumIter, IntoEnumIterator};
 
 #[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount, EnumIter)]
@@ -82,15 +82,18 @@ fn part2(program: &Data) -> Answer {
         *bag.entry(color).or_insert(0) += 1;
     }
 
-    // Use color groups in greedy order: red, violet, blue, green, yellow, orange.
-    // Skipping absent colors preserves that order around the cycle.
-    let mut color_groups: Vec<Color> = bag.keys().copied().collect();
-    color_groups.sort_by_key(|&color| Reverse(forward_distance(Color::Red, color)));
+    // Repeating a color gives the longest move: a full lap of six steps.
+    // Use up that color, then switch to the furthest available color.
+    // Each group adds the distance to reach it, plus six per remaining instruction.
+    // Starting at red, this visits red first, then the other colors in reverse order.
+    let greedy_order = std::iter::once(Color::Red).chain(Color::iter().skip(1).rev());
 
     let mut current_color = Color::Red;
     let mut total_distance = 0;
-    for color in color_groups {
-        let instruction_count = bag[&color];
+    for color in greedy_order {
+        let Some(&instruction_count) = bag.get(&color) else {
+            continue; // Skip colors with no instructions.
+        };
 
         // Reach this color, then use its remaining instructions for full laps.
         total_distance += forward_distance(current_color, color) as Answer;
