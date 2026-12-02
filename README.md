@@ -33,7 +33,7 @@ data/
 python/
   day01.py               Parsing and solving functions
   lib.py                 Shared file reader and instrumented pipeline
-  telemetry.py           Timing-tree display
+  telemetry.py           Custom Timing-tree display for just run
   pyproject.toml
   uv.lock
 rust/
@@ -42,7 +42,7 @@ rust/
   src/
     bin/day01.rs          Parsing and solving functions
     lib.rs                Shared file reader and instrumented pipeline
-    telemetry.rs          Timing-tree display
+    telemetry.rs          Custom Timing-tree display for just run
 justfile                  Run and benchmark both languages
 ```
 
@@ -148,48 +148,31 @@ Neither recipe automatically checks that the answers match.
 
 ## Development
 
-Work one part at a time:
+Each day, my approach to iterating towards a solution roughly breaks down like this:
 
-1. Read the problem statement and explain the rules in your own words.
-2. Write a test using the supplied sample and its expected answer.
-3. Implement parsing and solving until the sample test passes.
-4. Run the solution against the real input.
+1. Read the problem and download the real puzzle input to `data/<day>.txt`.
+2. Create `python/<day>.py` and `rust/src/bin/<day>.rs`.
+3. Define the `Data` and `Answer` types, add empty parsing and solving functions,
+   and write a test with the sample input and answer from the problem.
+4. Implement parsing and solving until the sample test passes.
+5. Run the code against the real input and submit the answer on the puzzle page.
 
-Each test keeps the sample text next to its expected answer, parses the bytes,
-and calls one solver. No file reading is needed for samples. Group Part 1 tests
-before Part 2 tests so they follow the order in which we develop the solution.
-
-Both languages keep sample tests at the bottom of each day's solution file.
-Python uses the standard-library `unittest` module; no extra test dependency
-is needed. Running a Python file directly runs the solution; unittest imports
-it to discover and run its tests. Tests check the puzzle's expected answers, not
-whether Python and Rust happen to agree.
-
-From the repository root:
+For example, I run Day 1's sample tests from the repository root with:
 
 ```sh
 cargo test --manifest-path rust/Cargo.toml --bin day01
 uv run --project python python -m unittest discover -s python -p 'day01.py'
 ```
 
-Change `day01` to the day you are developing, or use `--workspace` instead of
-`--bin day01` to run all Rust tests. For all Python days, use `-p 'day*.py'`.
-From the `python/` directory, you can also run `uv run python -m unittest day01`.
-Add each new puzzle's link at the top of its source files.
+For all days, I use `--workspace` instead of `--bin day01` in Rust and
+`-p 'day*.py'` in Python. From `python/`, the single-day command is shorter:
 
-For a new day, add these files:
-
-```text
-data/day03.txt
-python/day03.py
-rust/src/bin/day03.rs
+```sh
+uv run python -m unittest day01
 ```
 
-You do **not** need both parts implemented to start iterating. Write a Part 1
-sample test, implement `parse` and `part1`, then run the real input. Add `part2`
-and its sample tests when you reach it; no dummy Part 2 answer is needed.
-
-While working on part 1, your Rust entry point can call it directly:
+I work on one part at a time. Once Part 1's sample passes, I can run it against
+real input before Part 2 exists. The Rust entry point looks like this:
 
 ```rust
 use std::{error::Error, path::Path};
@@ -204,7 +187,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 ```
 
-The Python equivalent is:
+And in Python:
 
 ```python
 from pathlib import Path
@@ -216,26 +199,24 @@ if __name__ == "__main__":
     print(part1(data))
 ```
 
-These temporary entry points read the real input directly and skip the tracing
-runner. To inspect parsing before writing any solver, replace the answer print
-with `println!("{data:?}")` in Rust or `print(data)` in Python. Change `day01` to
-the day you are working on.
+I run these directly while iterating:
 
-Define a `Data` alias for the parsed representation and an `Answer` alias for
-the result. Day 1 uses `Vec<u32>` and `u128` in Rust, and `list[int]` and `int`
-in Python. As you implement each function, use these signatures:
+```sh
+# From the repository root:
+cargo run --manifest-path rust/Cargo.toml --bin day01
+uv run --project python python/day01.py
 
-| Function | Rust signature for day 1 | Python signature for day 1 |
-| --- | --- | --- |
-| Parse | `fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>>` | `def parse(raw_bytes: bytes) -> Data` |
-| Part 1 | `fn part1(ids: &Data) -> Answer` | `def part1(ids: Data) -> Answer` |
-| Part 2 | `fn part2(ids: &Data) -> Answer` | `def part2(ids: Data) -> Answer` |
+# Or from rust/:
+cargo run --bin day01
 
-Parsing includes decoding UTF-8. Rust borrows the data for each part; Python
-passes the same object to both functions. Keep the input unchanged so both
-parts can reuse it. **Once both parts are ready**, switch the entry point to
-the shared runner for the standard answer output, file reading, and
-tracing, as in the completed day 1:
+# Or from python/:
+uv run day01.py
+```
+
+Raw Rust commands use a debug build unless I add `--release`. Input paths resolve
+relative to the repository, so either working directory works.
+
+Once both parts are ready, I switch to the shared runner for answers and timing:
 
 ```rust
 fn main() -> Result<(), Box<dyn Error>> {
@@ -244,45 +225,21 @@ fn main() -> Result<(), Box<dyn Error>> {
 ```
 
 ```python
+from lib import run
+
 if __name__ == "__main__":
     run("data/day01.txt", parse, part1, part2)
 ```
 
-Cargo automatically discovers binaries in `rust/src/bin/`, so adding a day
-does not require a `Cargo.toml` entry or a shared dispatcher.
+Then `just run day01` and `just bench day01` compare the two implementations.
+Cargo discovers each day's binary in `rust/src/bin/` automatically.
 
-Run either implementation directly while iterating. From the repository root:
-
-```sh
-cargo run --manifest-path rust/Cargo.toml --bin day01
-uv run --project python python/day01.py
-```
-
-Or, from `rust/`:
-
-```sh
-cargo run --bin day01
-```
-
-From `python/`:
-
-```sh
-uv run day01.py
-```
-
-Raw Rust commands use a debug build unless you add `--release`. All entry points
-read real input from `data/<day>.txt`, resolved relative to the repository so
-commands work from either the repository root or the language directory.
-
-Check formatting and Rust lint warnings from the repository root:
+Before committing, I check Rust formatting and lint warnings:
 
 ```sh
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check
 cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
 ```
-
-Keep tests focused on the supplied examples. Run tests with Cargo and unittest;
-the just recipes remain `run` and `bench` for comparing the implementations.
 
 ## Optional tracing and environment defaults
 
