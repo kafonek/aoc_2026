@@ -157,17 +157,14 @@ Each day's development process roughly breaks down into these steps:
 4. Implement parsing and solving until the sample test passes.
 5. Run the code against the real input and submit the answer on the puzzle page.
 
-These commands run Day 1's sample tests from the repository root:
+During development, run commands from the language's directory: `rust/` or
+`python/`. For example, Day 1's sample tests run with:
 
 ```sh
-cargo test --manifest-path rust/Cargo.toml --bin day01
-uv run --project python python -m unittest discover -s python -p 'day01.py'
-```
+# From rust/:
+cargo test --bin day01
 
-Running tests for all days uses `--workspace` instead of `--bin day01` in Rust and
-`-p 'day*.py'` in Python. From `python/`, the single-day command is shorter:
-
-```sh
+# From python/:
 uv run python -m unittest day01
 ```
 
@@ -203,19 +200,15 @@ if __name__ == "__main__":
 These commands run the solutions directly during development:
 
 ```sh
-# From the repository root:
-cargo run --manifest-path rust/Cargo.toml --bin day01
-uv run --project python python/day01.py
-
-# Or from rust/:
+# From rust/:
 cargo run --bin day01
 
-# Or from python/:
+# From python/:
 uv run day01.py
 ```
 
-Raw Rust commands use a debug build unless `--release` is specified. Input paths resolve
-relative to the repository, so either working directory works.
+Raw Rust commands use a debug build unless `--release` is specified. Input paths
+resolve relative to the repository, even when running from a language directory.
 
 Once both parts are ready, the entry point uses the shared runner for answers and timing:
 
@@ -235,11 +228,11 @@ if __name__ == "__main__":
 Then `just run day01` and `just bench day01` compare the two implementations.
 Cargo discovers each day's binary in `rust/src/bin/` automatically.
 
-These commands check Rust formatting and lint warnings before committing:
+From `rust/`, these commands check formatting and lint warnings before committing:
 
 ```sh
-cargo fmt --manifest-path rust/Cargo.toml --all -- --check
-cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 ## Optional tracing and environment defaults
