@@ -3,7 +3,7 @@
 use std::{collections::HashMap, error::Error};
 use strum::{EnumCount, EnumIter, EnumString, IntoEnumIterator};
 
-// The original instructions, in the order they appear in the file.
+// Types we parse the input bytes into and the answer we expect to generate.
 type Data = Vec<Color>;
 type Answer = u128;
 

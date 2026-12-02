@@ -33,7 +33,7 @@ COLORS_BY_LETTER = {
     "b": Color.BLUE,
     "v": Color.VIOLET,
 }
-# The original instructions, in the order they appear in the file.
+# Types we parse the input bytes into and the answer we expect to generate.
 Data: TypeAlias = list[Color]
 Answer: TypeAlias = int
 

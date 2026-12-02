@@ -6,6 +6,7 @@ from typing import TypeAlias
 from lib import run
 
 
+# Types we parse the input bytes into and the answer we expect to generate.
 Data: TypeAlias = list[int]
 Answer: TypeAlias = int
 

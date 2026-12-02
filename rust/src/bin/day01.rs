@@ -2,6 +2,7 @@
 
 use std::{cmp::Reverse, collections::HashMap, error::Error};
 
+// Types we parse the input bytes into and the answer we expect to generate.
 type Data = Vec<u32>;
 type Answer = u128;
 
