@@ -241,7 +241,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 [GitHub Actions](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
 runs on pushes to `main` and pull requests targeting `main`. The badge above
-shows the status of the latest push checks on `main`.
+shows the status of the latest push checks on `main`. The Actions page also
+provides a **Run workflow** button for manually rerunning the checks.
 
 The workflow checks Rust formatting, Clippy, and sample tests, plus Python
 formatting, linting, and sample tests. Python linting uses Ruff, installed as a
