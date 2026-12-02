@@ -1,8 +1,9 @@
 """Opt-in local OpenTelemetry output; no collector or network exporter."""
 
-from contextlib import nullcontext
 import os
 import sys
+from contextlib import nullcontext
+
 
 def disabled_span(_name: str):
     return nullcontext()
@@ -13,7 +14,11 @@ def configure_tracing():
         return disabled_span
 
     from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult, SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export import (
+        SimpleSpanProcessor,
+        SpanExporter,
+        SpanExportResult,
+    )
 
     class TimingTree(SpanExporter):
         """Buffer child spans until their root closes, then print parent first."""

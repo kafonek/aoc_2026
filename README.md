@@ -1,5 +1,7 @@
 # Advent of Code 2026: Rust and Python
 
+[![CI](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
+
 This repository is a learning tool for comparing Rust and Python implementations
 of Advent of Code problems. The solutions use similar problem-solving approaches in both
 languages, prioritizing readable code and making differences in syntax and
@@ -233,6 +235,24 @@ From `rust/`, these commands check formatting and lint warnings before committin
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## Continuous integration
+
+[GitHub Actions](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
+runs on pushes to `main` and pull requests targeting `main`. The badge above
+shows the status of the latest push checks on `main`.
+
+The workflow checks Rust formatting, Clippy, and sample tests, plus Python
+formatting, linting, and sample tests. Python linting uses Ruff, installed as a
+development dependency by `uv sync`. There is no coverage reporting.
+
+The Python checks can also run locally from `python/`:
+
+```sh
+uv run ruff format --check .
+uv run ruff check .
+uv run python -m unittest discover -s . -p 'day*.py'
 ```
 
 ## Optional tracing and environment defaults

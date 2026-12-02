@@ -2,12 +2,10 @@
 # https://adventofcode.com/2026/day/1
 
 import unittest
-
 from collections import Counter
 from typing import TypeAlias
 
 from lib import run
-
 
 # Each day's problem has three general steps:
 # read(path) -> bytes
@@ -101,6 +99,7 @@ class Day01Samples(unittest.TestCase):
         data = parse(raw_bytes)
         answer = part2(data)
         self.assertEqual(answer, 193050)
+
 
 if __name__ == "__main__":
     main()

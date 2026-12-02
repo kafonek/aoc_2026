@@ -2,14 +2,12 @@
 # https://adventofcode.com/2026/day/2
 
 import unittest
-
 from collections import Counter
 from enum import IntEnum
 from itertools import chain, cycle
 from typing import TypeAlias
 
 from lib import run
-
 
 # Each day's problem has three general steps:
 # read(path) -> bytes
@@ -75,7 +73,9 @@ def part2(program: Data) -> Answer:
     # Use up that color, then switch to the furthest available color.
     # Each group adds the distance to reach it, plus six per remaining instruction.
     # Starting at red, this visits red first, then the other colors in reverse order.
-    greedy_order = chain((Color.RED,), (color for color in reversed(Color) if color != Color.RED))
+    greedy_order = chain(
+        (Color.RED,), (color for color in reversed(Color) if color != Color.RED)
+    )
 
     current_color = Color.RED
     total_distance = 0
@@ -127,6 +127,7 @@ class Day02Samples(unittest.TestCase):
                 data = parse(program.encode("utf-8"))
                 answer = part2(data)
                 self.assertEqual(answer, expected)
+
 
 if __name__ == "__main__":
     main()
