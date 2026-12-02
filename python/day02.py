@@ -1,53 +1,74 @@
 """Day 2: follow repeating colored waypoints and count the distance traveled."""
 
+from enum import IntEnum
+from functools import cache
 from typing import TypeAlias
 
 from lib import run
 
 
-COLORS = "roygbv"
-Data: TypeAlias = list[int]
+class Color(IntEnum):
+    RED = 0
+    ORANGE = 1
+    YELLOW = 2
+    GREEN = 3
+    BLUE = 4
+    VIOLET = 5
+
+    # Remember each pair's distance after its first use, across both parts.
+    @cache
+    def forward_distance_to(self, destination: "Color") -> int:
+        start_position = self.value
+        end_position = destination.value
+        if end_position > start_position:
+            return end_position - start_position
+        # Always move forward, even when asked for the current color.
+        return len(Color) - start_position + end_position
+
+
+COLORS_BY_LETTER = {
+    "r": Color.RED,
+    "o": Color.ORANGE,
+    "y": Color.YELLOW,
+    "g": Color.GREEN,
+    "b": Color.BLUE,
+    "v": Color.VIOLET,
+}
+Data: TypeAlias = list[Color]
 Answer: TypeAlias = int
 
 
-# Turn file bytes into color positions: red is 0, orange is 1, and so on.
+# Turn file bytes into the sequence of colors the robot should visit.
 def parse(raw_bytes: bytes) -> Data:
     text = raw_bytes.decode("utf-8")
-    return [COLORS.index(color) for color in text.strip()]
-
-
-# The robot always moves forward, even when asked for its current color.
-def forward_distance(current: int, destination: int) -> int:
-    if destination > current:
-        return destination - current
-    return len(COLORS) - current + destination
+    return [COLORS_BY_LETTER[letter] for letter in text.strip()]
 
 
 def part1(program: Data) -> Answer:
-    current = 0  # Start at red.
+    current = Color.RED
     distance = 0
     for destination in program:
-        distance += forward_distance(current, destination)
+        distance += current.forward_distance_to(destination)
         current = destination
     return distance
 
 
 def part2(program: Data) -> Answer:
     # Count how many times we can still ask for each color.
-    counts = [0] * len(COLORS)
+    counts = [0] * len(Color)
     for color in program:
         counts[color] += 1
 
-    current = 0  # Start at red.
+    current = Color.RED
     distance = 0
     for _ in program:
         # Choose the color that takes us furthest among those still available.
         destination = current
         longest_distance = 0
-        for color, remaining in enumerate(counts):
-            if remaining == 0:
+        for color in Color:
+            if counts[color] == 0:
                 continue
-            steps = forward_distance(current, color)
+            steps = current.forward_distance_to(color)
             if steps > longest_distance:
                 destination = color
                 longest_distance = steps
