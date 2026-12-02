@@ -22,9 +22,21 @@ impl Color {
         Self::Blue,
         Self::Violet,
     ];
+}
 
-    fn forward_distance_to(self, destination: Self) -> usize {
-        forward_distance(self, destination)
+impl TryFrom<char> for Color {
+    type Error = String;
+
+    fn try_from(letter: char) -> Result<Self, Self::Error> {
+        match letter {
+            'r' => Ok(Self::Red),
+            'o' => Ok(Self::Orange),
+            'y' => Ok(Self::Yellow),
+            'g' => Ok(Self::Green),
+            'b' => Ok(Self::Blue),
+            'v' => Ok(Self::Violet),
+            _ => Err(format!("Unknown waypoint color: {letter}")),
+        }
     }
 }
 
@@ -49,16 +61,7 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     let text = std::str::from_utf8(bytes)?;
     let mut data = Vec::new();
     for letter in text.trim().chars() {
-        let color = match letter {
-            'r' => Color::Red,
-            'o' => Color::Orange,
-            'y' => Color::Yellow,
-            'g' => Color::Green,
-            'b' => Color::Blue,
-            'v' => Color::Violet,
-            _ => return Err(format!("Unknown waypoint color: {letter}").into()),
-        };
-        data.push(color);
+        data.push(Color::try_from(letter)?);
     }
     Ok(data)
 }
@@ -67,7 +70,7 @@ fn part1(program: &Data) -> Answer {
     let mut current = Color::Red;
     let mut distance = 0;
     for &destination in program {
-        distance += current.forward_distance_to(destination) as Answer;
+        distance += forward_distance(current, destination) as Answer;
         current = destination;
     }
     distance
@@ -90,7 +93,7 @@ fn part2(program: &Data) -> Answer {
             if counts[color as usize] == 0 {
                 continue;
             }
-            let steps = current.forward_distance_to(color);
+            let steps = forward_distance(current, color);
             if steps > longest_distance {
                 destination = color;
                 longest_distance = steps;
