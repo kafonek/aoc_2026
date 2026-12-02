@@ -11,6 +11,14 @@ from typing import TypeAlias
 from lib import run
 
 
+# Each day's problem has three general steps:
+# read(path) -> bytes
+# parse(bytes) -> Data type
+# solve(Data type) -> Answer type
+Data: TypeAlias = list["Color"]
+Answer: TypeAlias = int
+
+
 class Color(IntEnum):
     RED = 0
     ORANGE = 1
@@ -36,12 +44,6 @@ COLORS_BY_LETTER = {
     "b": Color.BLUE,
     "v": Color.VIOLET,
 }
-# Each day's problem has three general steps:
-# read(path) -> bytes
-# parse(bytes) -> Data type
-# solve(Data type) -> Answer type
-Data: TypeAlias = list[Color]
-Answer: TypeAlias = int
 
 
 # Turn file bytes into the sequence of colors the robot should visit.
