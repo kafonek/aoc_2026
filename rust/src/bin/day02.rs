@@ -43,6 +43,7 @@ fn forward_distance(source: Color, destination: Color) -> usize {
     }
 }
 
+// The original instructions, in the order they appear in the file.
 type Data = Vec<Color>;
 type Answer = u128;
 
@@ -67,28 +68,32 @@ fn part1(program: &Data) -> Answer {
 }
 
 fn part2(program: &Data) -> Answer {
-    // Count how many times we can still ask for each color.
-    let mut instructions_left = [0_usize; Color::COUNT];
+    // Forget the original order: put the instructions in a bag, counted by color.
+    // For example, "rybryb" gives us two reds, two yellows, and two blues.
+    let mut bag = [0_usize; Color::COUNT];
     for &color in program {
-        instructions_left[color as usize] += 1;
+        bag[color as usize] += 1;
     }
 
-    let mut current = Color::Red;
-    let mut distance = 0;
-    for _ in 0..program.len() {
-        // Each remaining color offers one possible next waypoint.
-        let next_waypoints = Color::iter().filter(|&color| instructions_left[color as usize] > 0);
+    let mut current_color = Color::Red;
+    let mut total_distance = 0;
 
-        // Choose whichever next waypoint is furthest ahead.
-        let destination = next_waypoints
-            .max_by_key(|&color| forward_distance(current, color))
-            .expect("An instruction remains for every move");
+    while bag.iter().any(|&count| count > 0) {
+        // Which colors can we still ask the robot to visit?
+        let available_colors = Color::iter().filter(|&color| bag[color as usize] > 0);
 
-        distance += forward_distance(current, destination) as Answer;
-        instructions_left[destination as usize] -= 1;
-        current = destination;
+        // Pick the instruction that moves the robot furthest on this move.
+        let chosen_color = available_colors
+            .max_by_key(|&color| forward_distance(current_color, color))
+            .expect("A nonempty bag has at least one available color");
+
+        // Use up one instruction and move to the next waypoint of that color.
+        bag[chosen_color as usize] -= 1;
+        total_distance += forward_distance(current_color, chosen_color) as Answer;
+        current_color = chosen_color;
     }
-    distance
+
+    total_distance
 }
 
 fn main() -> Result<(), Box<dyn Error>> {

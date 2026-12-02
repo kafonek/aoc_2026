@@ -34,6 +34,7 @@ COLORS_BY_LETTER = {
     "b": Color.BLUE,
     "v": Color.VIOLET,
 }
+# The original instructions, in the order they appear in the file.
 Data: TypeAlias = list[Color]
 Answer: TypeAlias = int
 
@@ -54,24 +55,28 @@ def part1(program: Data) -> Answer:
 
 
 def part2(program: Data) -> Answer:
-    # Count how many times we can still ask for each color.
-    instructions_left = [0] * len(Color)
+    # Forget the original order: put the instructions in a bag, counted by color.
+    # For example, "rybryb" gives us two reds, two yellows, and two blues.
+    bag = [0] * len(Color)
     for color in program:
-        instructions_left[color] += 1
+        bag[color] += 1
 
-    current = Color.RED
-    distance = 0
-    for _ in range(len(program)):
-        # Each remaining color offers one possible next waypoint.
-        next_waypoints = [color for color in Color if instructions_left[color] > 0]
+    current_color = Color.RED
+    total_distance = 0
 
-        # Choose whichever next waypoint is furthest ahead.
-        destination = max(next_waypoints, key=current.forward_distance_to)
+    while any(bag):
+        # Which colors can we still ask the robot to visit?
+        available_colors = [color for color in Color if bag[color] > 0]
 
-        distance += current.forward_distance_to(destination)
-        instructions_left[destination] -= 1
-        current = destination
-    return distance
+        # Pick the instruction that moves the robot furthest on this move.
+        chosen_color = max(available_colors, key=current_color.forward_distance_to)
+
+        # Use up one instruction and move to the next waypoint of that color.
+        bag[chosen_color] -= 1
+        total_distance += current_color.forward_distance_to(chosen_color)
+        current_color = chosen_color
+
+    return total_distance
 
 
 def main() -> None:
