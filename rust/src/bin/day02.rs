@@ -1,6 +1,6 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
-use std::{error::Error, path::PathBuf};
+use std::error::Error;
 
 const COLORS: &str = "roygbv";
 type Data = Vec<usize>;
@@ -34,16 +34,30 @@ fn part1(program: &Data) -> Answer {
     distance
 }
 
+fn part2(program: &Data) -> Answer {
+    // Each index holds the number of instructions left for that color.
+    let mut counts = [0_usize; COLORS.len()];
+    for &color in program {
+        counts[color] += 1;
+    }
+
+    let mut current = 0; // Start at red.
+    let mut distance = 0;
+    for _ in program {
+        // Try the longest move first, consuming one available instruction.
+        for steps in (1..=COLORS.len()).rev() {
+            let next = (current + steps) % COLORS.len();
+            if counts[next] > 0 {
+                counts[next] -= 1;
+                distance += steps as Answer;
+                current = next;
+                break;
+            }
+        }
+    }
+    distance
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
-    // Use a direct pipeline while only Part 1 is available.
-    let path = std::env::args_os()
-        .nth(1)
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day02.txt")
-        });
-    let bytes = aoc_2026::read_file(&path)?;
-    let data = parse(&bytes)?;
-    println!("Part 1: {}", part1(&data));
-    Ok(())
+    aoc_2026::run("data/samples/day02.txt", parse, part1, part2)
 }

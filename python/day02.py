@@ -2,7 +2,7 @@
 
 from typing import TypeAlias
 
-from lib import input_path, read_file
+from lib import run
 
 
 COLORS = "roygbv"
@@ -29,11 +29,28 @@ def part1(program: Data) -> Answer:
     return distance
 
 
+def part2(program: Data) -> Answer:
+    # Each index holds the number of instructions left for that color.
+    counts = [0] * len(COLORS)
+    for color in program:
+        counts[color] += 1
+
+    current = 0  # Start at red.
+    distance = 0
+    for _ in program:
+        # Try the longest move first, consuming one available instruction.
+        for steps in range(len(COLORS), 0, -1):
+            next_color = (current + steps) % len(COLORS)
+            if counts[next_color] > 0:
+                counts[next_color] -= 1
+                distance += steps
+                current = next_color
+                break
+    return distance
+
+
 def main() -> None:
-    # Use a direct pipeline while only Part 1 is available.
-    path = input_path("data/samples/day02.txt")
-    data = parse(read_file(path))
-    print(f"Part 1: {part1(data)}")
+    run("data/samples/day02.txt", parse, part1, part2)
 
 
 if __name__ == "__main__":
