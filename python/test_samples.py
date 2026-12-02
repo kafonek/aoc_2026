@@ -19,6 +19,13 @@ class Day01Samples(unittest.TestCase):
         answer = day01.part1(data)
         self.assertEqual(answer, 186276)
 
+    def test_part1_additional_examples(self) -> None:
+        for program, expected in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)]:
+            with self.subTest(program=program):
+                data = day02.parse(program.encode("utf-8"))
+                answer = day02.part1(data)
+                self.assertEqual(answer, expected)
+
     def test_part2_sample(self) -> None:
         input_path = SAMPLES / "day01.txt"
         raw_bytes = read_file(input_path)
@@ -41,13 +48,6 @@ class Day02Samples(unittest.TestCase):
         data = day02.parse(raw_bytes)
         answer = day02.part2(data)
         self.assertEqual(answer, 32)
-
-    def test_part1_additional_examples(self) -> None:
-        for program, expected in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)]:
-            with self.subTest(program=program):
-                data = day02.parse(program.encode("utf-8"))
-                answer = day02.part1(data)
-                self.assertEqual(answer, expected)
 
     def test_part2_additional_examples(self) -> None:
         examples = [

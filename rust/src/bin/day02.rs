@@ -114,6 +114,15 @@ mod tests {
     }
 
     #[test]
+    fn part1_additional_examples() {
+        for (program, expected) in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)] {
+            let data = parse(program.as_bytes()).unwrap();
+            let answer = part1(&data);
+            assert_eq!(answer, expected, "program: {program}");
+        }
+    }
+
+    #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
         let input_path =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day02_part2.txt");
@@ -122,15 +131,6 @@ mod tests {
         let answer = part2(&data);
         assert_eq!(answer, 32);
         Ok(())
-    }
-
-    #[test]
-    fn part1_additional_examples() {
-        for (program, expected) in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)] {
-            let data = parse(program.as_bytes()).unwrap();
-            let answer = part1(&data);
-            assert_eq!(answer, expected, "program: {program}");
-        }
     }
 
     #[test]
