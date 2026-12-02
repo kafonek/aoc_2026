@@ -1,7 +1,5 @@
 """Shared input and output; each day supplies parsing and solving."""
 
-import argparse
-import os
 from pathlib import Path
 from typing import Callable, TypeVar
 
@@ -17,13 +15,13 @@ def read_file(path: Path) -> bytes:
 
 # Print both answers; with tracing enabled, time reading, parsing, and solving separately.
 def run(
-    default_path: str,
+    input_path: str,
     parse: Callable[[bytes], Data],
     part1: Callable[[Data], int],
     part2: Callable[[Data], int],
 ) -> None:
     span = configure_tracing()
-    path = input_path(default_path)
+    path = Path(__file__).resolve().parents[1] / input_path
 
     with span("run"):
         with span("read"):
@@ -38,11 +36,3 @@ def run(
 
     print(f"Part 1: {answer1}")
     print(f"Part 2: {answer2}")
-
-
-def input_path(default_path: str) -> Path:
-    sample_path = Path(__file__).resolve().parents[1] / default_path
-    parser = argparse.ArgumentParser()
-    parser.add_argument("input_path", type=Path, nargs="?",
-                        default=Path(os.environ.get("AOC_INPUT", sample_path)))
-    return parser.parse_args().input_path

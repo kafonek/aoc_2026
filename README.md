@@ -28,12 +28,13 @@ Bash; use WSL on Windows.
 
 ```text
 data/
-  samples/day01.txt       Sample input
-  real/day01.txt          Full puzzle input
+  day01.txt              Real puzzle input
+  day02.txt              Real puzzle input
 python/
   day01.py               Parsing and solving functions
   lib.py                 Shared file reader and instrumented pipeline
   telemetry.py           Timing-tree display
+  test_samples.py        Inline puzzle examples and expected answers
   pyproject.toml
   uv.lock
 rust/
@@ -64,64 +65,38 @@ Use `just run <day>` from the repository root to run both languages and inspect
 their answers and timing breakdowns:
 
 ```sh
-just run day01                         # Real input (default)
-just run day01 --sample                # Sample input
+just run day01
 ```
 
-Rust runs in release mode. Both languages use the same input. Each example below
-is the third consecutive run of its command, after two warm-up runs; these are
-single observations, not averages or selected fastest runs.
+Rust runs in release mode. Both languages always use `data/<day>.txt`.
+Puzzle examples live in tests, not input files. The run output below is the
+third consecutive invocation after two warm-ups, not an average or selected
+fastest run.
 
 Actual output from a local `just run day01` (real input):
 
 ```text
 Rust:
 Timing (one run; parent includes children):
-  run                    0.117 ms
-    read                 0.039 ms
-    parse                0.015 ms
-    solve                0.062 ms
-      part1              0.032 ms
-      part2              0.029 ms
+  run                    0.146 ms
+    read                 0.052 ms
+    parse                0.020 ms
+    solve                0.072 ms
+      part1              0.036 ms
+      part2              0.035 ms
 Part 1: 64195560
 Part 2: 294123312
 
 Python:
 Timing (one run; parent includes children):
-  run                    0.612 ms
-    read                 0.053 ms
-    parse                0.091 ms
-    solve                0.398 ms
-      part1              0.258 ms
-      part2              0.119 ms
+  run                    0.538 ms
+    read                 0.043 ms
+    parse                0.095 ms
+    solve                0.340 ms
+      part1              0.206 ms
+      part2              0.115 ms
 Part 1: 64195560
 Part 2: 294123312
-```
-
-Actual output from `just run day01 --sample`:
-
-```text
-Rust:
-Timing (one run; parent includes children):
-  run                    0.045 ms
-    read                 0.038 ms
-    parse                0.003 ms
-    solve                0.003 ms
-      part1              0.002 ms
-      part2              0.001 ms
-Part 1: 186276
-Part 2: 193050
-
-Python:
-Timing (one run; parent includes children):
-  run                    0.255 ms
-    read                 0.037 ms
-    parse                0.006 ms
-    solve                0.153 ms
-      part1              0.025 ms
-      part2              0.007 ms
-Part 1: 186276
-Part 2: 193050
 ```
 
 Durations are in milliseconds. Parent spans include their children and tracing
@@ -135,36 +110,32 @@ timings are generally more consistent, though tiny inputs still produce noise.
 Use `just bench` for repeated wall-clock comparisons between the languages.
 
 Use `just bench <day>` for repeated whole-process time and memory comparisons.
-Like `just run`, it uses `data/real/<day>.txt` by default and accepts `--sample`
-for `data/samples/<day>.txt`. The recipes do not accept custom input paths:
+Like `just run`, it always uses `data/<day>.txt`:
 
 ```sh
 just bench day01
-just bench day01 --runs 30                 # Real input, 30 runs
-just bench day01 --sample
-just bench day01 --sample --runs 30
+just bench day01 --runs 30
 ```
 
-Example sample benchmark output (equivalent to `just bench day01 --sample`)
-(sample benchmark; build status omitted):
+Actual output from `just bench day01` (build status omitted):
 
 ```text
 Benchmark 1: Rust (10 runs)
                 mean     ±       σ          min     …     max
-  Wall Time      6.0 ms  ±     1.5 ms       4.2 ms  …     9.3 ms
-  Memory         1.7 MiB ±     0.0 MiB      1.7 MiB …     1.7 MiB
+  Wall Time      5.6 ms  ±     0.7 ms       4.6 ms  …     7.0 ms
+  Memory         1.8 MiB ±     0.0 MiB      1.8 MiB …     1.8 MiB
 
 Benchmark 2: Python (10 runs)
                 mean     ±       σ          min     …     max
-  Wall Time     36.4 ms  ±     1.1 ms      34.7 ms  …    37.6 ms          +506.8%  (6.1x slower)
-  Memory        22.6 MiB ±     0.1 MiB     22.5 MiB …    22.8 MiB        +1241.8%  (13.4x more)
+  Wall Time     22.5 ms  ±     0.9 ms      21.4 ms  …    23.7 ms          +300.0%  (4.0x slower)
+  Memory        19.2 MiB ±     0.1 MiB     19.0 MiB …    19.3 MiB         +959.8%  (10.6x more)
 ```
 
-These examples were captured on macOS 26.7.3 (arm64), Rust 1.100.0, Python
-3.14.0, and Hyperfine 2.0.0. The benchmark above uses the 63-byte Day 1 sample. Answers should match; timings and
-memory usage will vary. The tiny sample emphasizes startup overhead. The timing
-tree covers only the in-process pipeline, while Hyperfine measures the entire
-process, so their durations are not directly interchangeable.
+These examples use Day 1's real input on macOS 26.7.3 (arm64), Rust 1.100.0,
+Python 3.14.0, and Hyperfine 2.0.0. Answers should match; timings and memory
+usage will vary by machine and run. The timing tree covers only the in-process
+pipeline, while Hyperfine measures the entire process, so their durations are
+not directly interchangeable.
 
 Hyperfine runs both programs with tracing disabled. It performs three warm-ups
 and then the requested number of measurements (default 10). Compilation and uv
@@ -185,10 +156,9 @@ Work one part at a time:
 3. Implement parsing and solving until the sample test passes.
 4. Run the solution against the real input.
 
-Each main sample test reads a file, parses its bytes, solves one part, and
-asserts the expected answer. Day 2 has a separate `data/samples/day02_part2.txt`
-fixture because Part 2 supplies a different example; additional short examples
-remain inline in the tests.
+Each test keeps the sample text next to its expected answer, parses the bytes,
+and calls one solver. No file reading is needed for samples. Group Part 1 tests
+before Part 2 tests so they follow the order in which we develop the solution.
 
 Rust sample tests live at the bottom of each day's source file. Python uses
 `python/test_samples.py` and the standard-library `unittest` module; no extra
@@ -209,15 +179,14 @@ its source files.
 For a new day, add these files:
 
 ```text
-data/samples/day02.txt
-data/real/day02.txt
-python/day02.py
-rust/src/bin/day02.rs
+data/day03.txt
+python/day03.py
+rust/src/bin/day03.rs
 ```
 
-You do **not** need both parts implemented to start iterating. Begin with
-`parse`, print the resulting data, then implement and call `part1`. Add `part2`
-when you reach it; no placeholder or dummy answer is needed.
+You do **not** need both parts implemented to start iterating. Write a Part 1
+sample test, implement `parse` and `part1`, then run the real input. Add `part2`
+and its sample tests when you reach it; no dummy Part 2 answer is needed.
 
 While working on part 1, your Rust entry point can call it directly:
 
@@ -226,7 +195,7 @@ use std::{error::Error, path::Path};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../data/samples/day01.txt");
+        .join("../data/day01.txt");
     let bytes = aoc_2026::read_file(&path)?;
     let data = parse(&bytes)?;
     println!("{}", part1(&data));
@@ -241,12 +210,12 @@ from pathlib import Path
 from lib import read_file
 
 if __name__ == "__main__":
-    path = Path(__file__).resolve().parents[1] / "data/samples/day01.txt"
+    path = Path(__file__).resolve().parents[1] / "data/day01.txt"
     data = parse(read_file(path))
     print(part1(data))
 ```
 
-These temporary entry points read the sample directly and skip the tracing
+These temporary entry points read the real input directly and skip the tracing
 runner. To inspect parsing before writing any solver, replace the answer print
 with `println!("{data:?}")` in Rust or `print(data)` in Python. Change `day01` to
 the day you are working on.
@@ -264,18 +233,18 @@ in Python. As you implement each function, use these signatures:
 Parsing includes decoding UTF-8. Rust borrows the data for each part; Python
 passes the same object to both functions. Keep the input unchanged so both
 parts can reuse it. **Once both parts are ready**, switch the entry point to
-the shared runner for the standard answer output, input-path handling, and
+the shared runner for the standard answer output, file reading, and
 tracing, as in the completed day 1:
 
 ```rust
 fn main() -> Result<(), Box<dyn Error>> {
-    aoc_2026::run("data/samples/day01.txt", parse, part1, part2)
+    aoc_2026::run("data/day01.txt", parse, part1, part2)
 }
 ```
 
 ```python
 if __name__ == "__main__":
-    run("data/samples/day01.txt", parse, part1, part2)
+    run("data/day01.txt", parse, part1, part2)
 ```
 
 Cargo automatically discovers binaries in `rust/src/bin/`, so adding a day
@@ -300,18 +269,9 @@ From `python/`:
 uv run day01.py
 ```
 
-Raw Rust commands use a debug build unless you add `--release`. After connecting
-the shared runner, you can also pass a different input path:
-
-```sh
-# From rust/
-cargo run --release --bin day01 -- ../data/real/day01.txt
-# From python/
-uv run day01.py ../data/real/day01.txt
-```
-
-Default sample paths resolve relative to the repository; explicit paths resolve
-relative to your working directory.
+Raw Rust commands use a debug build unless you add `--release`. All entry points
+read real input from `data/<day>.txt`, resolved relative to the repository so
+commands work from either the repository root or the language directory.
 
 Check formatting and Rust lint warnings from the repository root:
 
@@ -333,9 +293,9 @@ AOC_TRACE=1 uv run --project python python/day01.py
 ```
 
 Explicit recipe arguments override environment defaults. `AOC_DAY` selects the
-day for just; raw commands select their binary or script explicitly. Only raw
-commands support `AOC_INPUT` or an explicit input path. `just run` enables tracing by default, raw
-commands leave it off, and `just bench` always forces it off.
+day for just; raw commands select their binary or script explicitly.
+`just run` enables tracing by default, raw commands leave it off, and
+`just bench` always forces it off.
 
 Rust uses `tracing`; Python uses OpenTelemetry. Output is local, with no collector
 or network export. The telemetry files handle configuration and presentation.

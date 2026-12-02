@@ -89,7 +89,7 @@ def part2(program: Data) -> Answer:
 
 
 def main() -> None:
-    run("data/samples/day02.txt", parse, part1, part2)
+    run("data/day02.txt", parse, part1, part2)
 
 
 if __name__ == "__main__":

@@ -48,20 +48,38 @@ fn part2(ids: &Data) -> Answer {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    aoc_2026::run("data/samples/day01.txt", parse, part1, part2)
+    aoc_2026::run("data/day01.txt", parse, part1, part2)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aoc_2026::read_file;
-    use std::path::Path;
 
     #[test]
     fn part1_sample() -> Result<(), Box<dyn Error>> {
-        let input_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day01.txt");
-        let bytes = read_file(&input_path)?;
-        let data = parse(&bytes)?;
+        let input = b"57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+";
+        let data = parse(input)?;
         let answer = part1(&data);
         assert_eq!(answer, 186276);
         Ok(())
@@ -69,9 +87,29 @@ mod tests {
 
     #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
-        let input_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day01.txt");
-        let bytes = read_file(&input_path)?;
-        let data = parse(&bytes)?;
+        let input = b"57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+";
+        let data = parse(input)?;
         let answer = part2(&data);
         assert_eq!(answer, 193050);
         Ok(())

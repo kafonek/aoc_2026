@@ -1,23 +1,73 @@
 """Check the examples supplied in the puzzle statements."""
 
-from pathlib import Path
 import unittest
 
 import day01
 import day02
-from lib import read_file
-
-
-SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples"
 
 
 class Day01Samples(unittest.TestCase):
     def test_part1_sample(self) -> None:
-        input_path = SAMPLES / "day01.txt"
-        raw_bytes = read_file(input_path)
+        raw_bytes = b"""57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+"""
         data = day01.parse(raw_bytes)
         answer = day01.part1(data)
         self.assertEqual(answer, 186276)
+
+    def test_part2_sample(self) -> None:
+        raw_bytes = b"""57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+"""
+        data = day01.parse(raw_bytes)
+        answer = day01.part2(data)
+        self.assertEqual(answer, 193050)
+
+
+class Day02Samples(unittest.TestCase):
+    def test_part1_sample(self) -> None:
+        raw_bytes = b"obbvb"
+        data = day02.parse(raw_bytes)
+        answer = day02.part1(data)
+        self.assertEqual(answer, 16)
 
     def test_part1_additional_examples(self) -> None:
         for program, expected in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)]:
@@ -27,24 +77,7 @@ class Day01Samples(unittest.TestCase):
                 self.assertEqual(answer, expected)
 
     def test_part2_sample(self) -> None:
-        input_path = SAMPLES / "day01.txt"
-        raw_bytes = read_file(input_path)
-        data = day01.parse(raw_bytes)
-        answer = day01.part2(data)
-        self.assertEqual(answer, 193050)
-
-
-class Day02Samples(unittest.TestCase):
-    def test_part1_sample(self) -> None:
-        input_path = SAMPLES / "day02.txt"
-        raw_bytes = read_file(input_path)
-        data = day02.parse(raw_bytes)
-        answer = day02.part1(data)
-        self.assertEqual(answer, 16)
-
-    def test_part2_sample(self) -> None:
-        input_path = SAMPLES / "day02_part2.txt"
-        raw_bytes = read_file(input_path)
+        raw_bytes = b"rybryb"
         data = day02.parse(raw_bytes)
         answer = day02.part2(data)
         self.assertEqual(answer, 32)

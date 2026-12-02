@@ -3,33 +3,29 @@
 set positional-arguments
 
 # Run both languages with tracing; Rust always uses an optimized release build.
-[arg("sample", long="sample", value="samples")]
-run day=env("AOC_DAY", "day01") sample="real":
+run day=env("AOC_DAY", "day01"):
     #!/usr/bin/env bash
     set -euo pipefail
     # Show spans by default; AOC_TRACE=0 just run disables them.
     export AOC_TRACE="${AOC_TRACE:-1}"
-    input="data/$2/$1.txt"
-    # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release --bin day01 -- <input>
+    # Equivalent to: cargo run --manifest-path rust/Cargo.toml --release --bin day01
     echo "Rust:"
-    cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1" -- "$input"
-    # Equivalent to: uv run --project python python/day01.py <input>
+    cargo run --manifest-path rust/Cargo.toml --quiet --release --bin "$1"
+    # Equivalent to: uv run --project python python/day01.py
     echo
     echo "Python:"
-    uv run --project python "python/$1.py" "$input"
+    uv run --project python "python/$1.py"
 
 # Compare whole-process runtime and memory with Hyperfine.
-[arg("sample", long="sample", value="samples")]
 [arg("runs", long="runs", pattern="[1-9][0-9]*")]
-bench day=env("AOC_DAY", "day01") sample="real" runs="10":
+bench day=env("AOC_DAY", "day01") runs="10":
     #!/usr/bin/env bash
     set -euo pipefail
     # Always disable span recording/export during benchmarks.
     export AOC_TRACE=0
     command -v hyperfine >/dev/null || { echo "Install Hyperfine: see README.md" >&2; exit 1; }
     day="$1"
-    input="data/$2/$day.txt"
-    runs="$3"
+    runs="$2"
     script="python/$day.py"
     # Build and locate Python before timing; benchmark the executables directly.
     cargo build --manifest-path rust/Cargo.toml --release --target-dir rust/target --bin "$day"
@@ -38,8 +34,8 @@ bench day=env("AOC_DAY", "day01") sample="real" runs="10":
     quote_command() {
         "$python" -c 'import shlex, sys; print(shlex.join(sys.argv[1:]))' "$@"
     }
-    rust_command=$(quote_command "rust/target/release/$day" "$input")
-    python_command=$(quote_command "$python" "$script" "$input")
+    rust_command=$(quote_command "rust/target/release/$day")
+    python_command=$(quote_command "$python" "$script")
     hyperfine --shell=none --warmup 3 --runs "$runs" \
         --command-name Rust "$rust_command" \
         --command-name Python "$python_command"

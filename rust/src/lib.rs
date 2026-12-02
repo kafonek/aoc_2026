@@ -1,7 +1,6 @@
 //! Shared pipeline; day files supply plain parsing and solving functions.
 
 use std::{
-    env,
     error::Error,
     fs,
     path::{Path, PathBuf},
@@ -19,13 +18,15 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
 // Keep the parser signature visible here so the full data flow is easy to read.
 #[allow(clippy::type_complexity)]
 pub fn run<Data>(
-    default_path: &str,
+    input_path: &str,
     parse: fn(&[u8]) -> Result<Data, Box<dyn Error>>,
     part1: fn(&Data) -> u128,
     part2: fn(&Data) -> u128,
 ) -> Result<(), Box<dyn Error>> {
     let tracing = telemetry::configure()?;
-    let path = input_path(default_path);
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(input_path);
 
     // Span guards end their spans when they leave scope.
     // We use nested blocks rather than flattening the code and calling drop(guard).
@@ -54,16 +55,4 @@ pub fn run<Data>(
     println!("Part 1: {answer1}");
     println!("Part 2: {answer2}");
     Ok(())
-}
-
-fn input_path(default_path: &str) -> PathBuf {
-    env::args_os()
-        .nth(1)
-        .or_else(|| env::var_os("AOC_INPUT"))
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("..")
-                .join(default_path)
-        })
 }

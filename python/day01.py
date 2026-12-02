@@ -42,7 +42,7 @@ def part2(ids: Data) -> Answer:
 
 
 def main() -> None:
-    run("data/samples/day01.txt", parse, part1, part2)
+    run("data/day01.txt", parse, part1, part2)
 
 
 if __name__ == "__main__":
