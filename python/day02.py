@@ -16,21 +16,24 @@ def parse(raw_bytes: bytes) -> Data:
     return [COLORS.index(color) for color in text.strip()]
 
 
+# The robot always moves forward, even when asked for its current color.
+def forward_distance(current: int, destination: int) -> int:
+    if destination > current:
+        return destination - current
+    return len(COLORS) - current + destination
+
+
 def part1(program: Data) -> Answer:
     current = 0  # Start at red.
     distance = 0
-    for next_color in program:
-        # Wrap around the six colors when the next color is behind us.
-        steps = (next_color + len(COLORS) - current) % len(COLORS)
-        if steps == 0:
-            steps = len(COLORS)  # The next matching waypoint is a full cycle away.
-        distance += steps
-        current = next_color
+    for destination in program:
+        distance += forward_distance(current, destination)
+        current = destination
     return distance
 
 
 def part2(program: Data) -> Answer:
-    # Each index holds the number of instructions left for that color.
+    # Count how many times we can still ask for each color.
     counts = [0] * len(COLORS)
     for color in program:
         counts[color] += 1
@@ -38,14 +41,21 @@ def part2(program: Data) -> Answer:
     current = 0  # Start at red.
     distance = 0
     for _ in program:
-        # Try the longest move first, consuming one available instruction.
-        for steps in range(len(COLORS), 0, -1):
-            next_color = (current + steps) % len(COLORS)
-            if counts[next_color] > 0:
-                counts[next_color] -= 1
-                distance += steps
-                current = next_color
-                break
+        # Choose the color that takes us furthest among those still available.
+        destination = current
+        longest_distance = 0
+        for color, remaining in enumerate(counts):
+            if remaining == 0:
+                continue
+            steps = forward_distance(current, color)
+            if steps > longest_distance:
+                destination = color
+                longest_distance = steps
+
+        # Use that instruction and move the robot.
+        counts[destination] -= 1
+        distance += longest_distance
+        current = destination
     return distance
 
 

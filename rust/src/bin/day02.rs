@@ -19,23 +19,27 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     Ok(data)
 }
 
+// The robot always moves forward, even when asked for its current color.
+fn forward_distance(current: usize, destination: usize) -> usize {
+    if destination > current {
+        destination - current
+    } else {
+        COLORS.len() - current + destination
+    }
+}
+
 fn part1(program: &Data) -> Answer {
     let mut current = 0; // Start at red.
     let mut distance = 0;
-    for &next in program {
-        // Wrap around the six colors when the next color is behind us.
-        let mut steps = (next + COLORS.len() - current) % COLORS.len();
-        if steps == 0 {
-            steps = COLORS.len(); // The next matching waypoint is a full cycle away.
-        }
-        distance += steps as Answer;
-        current = next;
+    for &destination in program {
+        distance += forward_distance(current, destination) as Answer;
+        current = destination;
     }
     distance
 }
 
 fn part2(program: &Data) -> Answer {
-    // Each index holds the number of instructions left for that color.
+    // Count how many times we can still ask for each color.
     let mut counts = [0_usize; COLORS.len()];
     for &color in program {
         counts[color] += 1;
@@ -44,16 +48,24 @@ fn part2(program: &Data) -> Answer {
     let mut current = 0; // Start at red.
     let mut distance = 0;
     for _ in program {
-        // Try the longest move first, consuming one available instruction.
-        for steps in (1..=COLORS.len()).rev() {
-            let next = (current + steps) % COLORS.len();
-            if counts[next] > 0 {
-                counts[next] -= 1;
-                distance += steps as Answer;
-                current = next;
-                break;
+        // Choose the color that takes us furthest among those still available.
+        let mut destination = current;
+        let mut longest_distance = 0;
+        for (color, &remaining) in counts.iter().enumerate() {
+            if remaining == 0 {
+                continue;
+            }
+            let steps = forward_distance(current, color);
+            if steps > longest_distance {
+                destination = color;
+                longest_distance = steps;
             }
         }
+
+        // Use that instruction and move the robot.
+        counts[destination] -= 1;
+        distance += longest_distance as Answer;
+        current = destination;
     }
     distance
 }
