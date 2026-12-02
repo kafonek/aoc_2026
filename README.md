@@ -34,7 +34,6 @@ python/
   day01.py               Parsing and solving functions
   lib.py                 Shared file reader and instrumented pipeline
   telemetry.py           Timing-tree display
-  test_samples.py        Inline puzzle examples and expected answers
   pyproject.toml
   uv.lock
 rust/
@@ -160,21 +159,23 @@ Each test keeps the sample text next to its expected answer, parses the bytes,
 and calls one solver. No file reading is needed for samples. Group Part 1 tests
 before Part 2 tests so they follow the order in which we develop the solution.
 
-Rust sample tests live at the bottom of each day's source file. Python uses
-`python/test_samples.py` and the standard-library `unittest` module; no extra
-test dependency is needed. Tests check the puzzle's expected answers, not
+Both languages keep sample tests at the bottom of each day's solution file.
+Python uses the standard-library `unittest` module; no extra test dependency
+is needed. Running a Python file directly runs the solution; unittest imports
+it to discover and run its tests. Tests check the puzzle's expected answers, not
 whether Python and Rust happen to agree.
 
 From the repository root:
 
 ```sh
 cargo test --manifest-path rust/Cargo.toml --bin day01
-uv run --project python python -m unittest discover -s python -p 'test_*.py'
+uv run --project python python -m unittest discover -s python -p 'day01.py'
 ```
 
 Change `day01` to the day you are developing, or use `--workspace` instead of
-`--bin day01` to run all Rust tests. Add each new puzzle's link at the top of
-its source files.
+`--bin day01` to run all Rust tests. For all Python days, use `-p 'day*.py'`.
+From the `python/` directory, you can also run `uv run python -m unittest day01`.
+Add each new puzzle's link at the top of its source files.
 
 For a new day, add these files:
 
