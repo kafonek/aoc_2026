@@ -1,5 +1,6 @@
 """Day 2: follow repeating colored waypoints and count the distance traveled."""
 
+from collections import Counter
 from enum import IntEnum
 from functools import cache
 from typing import TypeAlias
@@ -57,22 +58,22 @@ def part1(program: Data) -> Answer:
 def part2(program: Data) -> Answer:
     # Forget the original order: put the instructions in a bag, counted by color.
     # For example, "rybryb" gives us two reds, two yellows, and two blues.
-    bag = [0] * len(Color)
-    for color in program:
-        bag[color] += 1
+    bag = Counter(program)
 
     current_color = Color.RED
     total_distance = 0
 
-    while any(bag):
+    while bag:
         # Which colors can we still ask the robot to visit?
-        available_colors = [color for color in Color if bag[color] > 0]
+        available_colors = bag.keys()
 
         # Pick the instruction that moves the robot furthest on this move.
         chosen_color = max(available_colors, key=current_color.forward_distance_to)
 
         # Use up one instruction and move to the next waypoint of that color.
         bag[chosen_color] -= 1
+        if bag[chosen_color] == 0:
+            del bag[chosen_color]
         total_distance += current_color.forward_distance_to(chosen_color)
         current_color = chosen_color
 

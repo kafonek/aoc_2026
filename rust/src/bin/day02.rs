@@ -1,10 +1,10 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
 use cached::macros::cached;
-use std::error::Error;
-use strum::{EnumCount, EnumIter, IntoEnumIterator};
+use std::{collections::HashMap, error::Error};
+use strum::EnumCount;
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumIter, EnumCount)]
+#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount)]
 enum Color {
     Red = 0,
     Orange = 1,
@@ -70,17 +70,17 @@ fn part1(program: &Data) -> Answer {
 fn part2(program: &Data) -> Answer {
     // Forget the original order: put the instructions in a bag, counted by color.
     // For example, "rybryb" gives us two reds, two yellows, and two blues.
-    let mut bag = [0_usize; Color::COUNT];
+    let mut bag: HashMap<Color, usize> = HashMap::new();
     for &color in program {
-        bag[color as usize] += 1;
+        *bag.entry(color).or_insert(0) += 1;
     }
 
     let mut current_color = Color::Red;
     let mut total_distance = 0;
 
-    while bag.iter().any(|&count| count > 0) {
+    while !bag.is_empty() {
         // Which colors can we still ask the robot to visit?
-        let available_colors = Color::iter().filter(|&color| bag[color as usize] > 0);
+        let available_colors = bag.keys().copied();
 
         // Pick the instruction that moves the robot furthest on this move.
         let chosen_color = available_colors
@@ -88,7 +88,13 @@ fn part2(program: &Data) -> Answer {
             .expect("A nonempty bag has at least one available color");
 
         // Use up one instruction and move to the next waypoint of that color.
-        bag[chosen_color as usize] -= 1;
+        let remaining = bag
+            .get_mut(&chosen_color)
+            .expect("The chosen color came from the bag");
+        *remaining -= 1;
+        if *remaining == 0 {
+            bag.remove(&chosen_color);
+        }
         total_distance += forward_distance(current_color, chosen_color) as Answer;
         current_color = chosen_color;
     }
