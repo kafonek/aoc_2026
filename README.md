@@ -33,7 +33,7 @@ data/
 python/
   day01.py               Parsing and solving functions
   lib.py                 Shared file reader and instrumented pipeline
-  telemetry.py           Custom Timing-tree display for just run
+  telemetry.py           Custom timing-tree display for "just run"
   pyproject.toml
   uv.lock
 rust/
@@ -42,7 +42,7 @@ rust/
   src/
     bin/day01.rs          Parsing and solving functions
     lib.rs                Shared file reader and instrumented pipeline
-    telemetry.rs          Custom Timing-tree display for just run
+    telemetry.rs          Custom timing-tree display for "just run"
 justfile                  Run and benchmark both languages
 ```
 
