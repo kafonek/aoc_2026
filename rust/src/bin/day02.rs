@@ -53,17 +53,17 @@ fn part1(program: &Data) -> Answer {
     let mut waypoints = Color::iter().cycle();
     waypoints.next(); // The robot starts on the first red waypoint.
 
-    let mut distance = 0;
+    let mut total_distance = 0;
     for &destination in program {
         // Walk forward until we reach the requested color.
         for waypoint in waypoints.by_ref() {
-            distance += 1;
+            total_distance += 1;
             if waypoint == destination {
                 break;
             }
         }
     }
-    distance
+    total_distance
 }
 
 fn part2(program: &Data) -> Answer {
@@ -85,8 +85,9 @@ fn part2(program: &Data) -> Answer {
         };
 
         // Reach this color, then use its remaining instructions for full laps.
-        total_distance += forward_distance(current_color, color) as Answer;
-        total_distance += (instruction_count - 1) as Answer * Color::COUNT as Answer;
+        let distance_to_color = forward_distance(current_color, color) as Answer;
+        let repeat_distance = (instruction_count - 1) as Answer * Color::COUNT as Answer;
+        total_distance += distance_to_color + repeat_distance;
         current_color = color;
     }
 

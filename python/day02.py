@@ -53,14 +53,14 @@ def part1(program: Data) -> Answer:
     waypoints = cycle(Color)
     next(waypoints)  # The robot starts on the first red waypoint.
 
-    distance = 0
+    total_distance = 0
     for destination in program:
         # Walk forward until we reach the requested color.
         for waypoint in waypoints:
-            distance += 1
+            total_distance += 1
             if waypoint == destination:
                 break
-    return distance
+    return total_distance
 
 
 def part2(program: Data) -> Answer:
@@ -84,8 +84,9 @@ def part2(program: Data) -> Answer:
             continue  # Skip colors with no instructions.
 
         # Reach this color, then use its remaining instructions for full laps.
-        total_distance += current_color.forward_distance_to(color)
-        total_distance += (instruction_count - 1) * len(Color)
+        distance_to_color = current_color.forward_distance_to(color)
+        repeat_distance = (instruction_count - 1) * len(Color)
+        total_distance += distance_to_color + repeat_distance
         current_color = color
 
     return total_distance
