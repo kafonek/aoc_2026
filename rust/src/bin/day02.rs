@@ -1,10 +1,10 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
 use cached::macros::cached;
-use std::{collections::HashMap, error::Error};
-use strum::EnumCount;
+use std::{cmp::Reverse, collections::HashMap, error::Error};
+use strum::{EnumCount, EnumIter, IntoEnumIterator};
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount)]
+#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount, EnumIter)]
 enum Color {
     Red = 0,
     Orange = 1,
@@ -30,7 +30,7 @@ impl TryFrom<char> for Color {
     }
 }
 
-// Remember each pair's distance after its first use, across both parts.
+// Remember each pair's distance after its first use.
 #[cached]
 fn forward_distance(source: Color, destination: Color) -> usize {
     let start_position = source as usize;
@@ -58,11 +58,18 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
 }
 
 fn part1(program: &Data) -> Answer {
-    let mut current = Color::Red;
+    let mut waypoints = Color::iter().cycle();
+    waypoints.next(); // The robot starts on the first red waypoint.
+
     let mut distance = 0;
     for &destination in program {
-        distance += forward_distance(current, destination) as Answer;
-        current = destination;
+        // Walk forward until we reach the requested color.
+        for waypoint in waypoints.by_ref() {
+            distance += 1;
+            if waypoint == destination {
+                break;
+            }
+        }
     }
     distance
 }
@@ -75,28 +82,20 @@ fn part2(program: &Data) -> Answer {
         *bag.entry(color).or_insert(0) += 1;
     }
 
+    // Use color groups in greedy order: red, violet, blue, green, yellow, orange.
+    // Skipping absent colors preserves that order around the cycle.
+    let mut color_groups: Vec<Color> = bag.keys().copied().collect();
+    color_groups.sort_by_key(|&color| Reverse(forward_distance(Color::Red, color)));
+
     let mut current_color = Color::Red;
     let mut total_distance = 0;
+    for color in color_groups {
+        let instruction_count = bag[&color];
 
-    while !bag.is_empty() {
-        // Which colors can we still ask the robot to visit?
-        let available_colors = bag.keys().copied();
-
-        // Pick the instruction that moves the robot furthest on this move.
-        let chosen_color = available_colors
-            .max_by_key(|&color| forward_distance(current_color, color))
-            .expect("A nonempty bag has at least one available color");
-
-        // Use up one instruction and move to the next waypoint of that color.
-        let remaining = bag
-            .get_mut(&chosen_color)
-            .expect("The chosen color came from the bag");
-        *remaining -= 1;
-        if *remaining == 0 {
-            bag.remove(&chosen_color);
-        }
-        total_distance += forward_distance(current_color, chosen_color) as Answer;
-        current_color = chosen_color;
+        // Reach this color, then use its remaining instructions for full laps.
+        total_distance += forward_distance(current_color, color) as Answer;
+        total_distance += (instruction_count - 1) as Answer * Color::COUNT as Answer;
+        current_color = color;
     }
 
     total_distance

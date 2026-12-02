@@ -3,6 +3,7 @@
 from collections import Counter
 from enum import IntEnum
 from functools import cache
+from itertools import cycle
 from typing import TypeAlias
 
 from lib import run
@@ -16,7 +17,7 @@ class Color(IntEnum):
     BLUE = 4
     VIOLET = 5
 
-    # Remember each pair's distance after its first use, across both parts.
+    # Remember each pair's distance after its first use.
     @cache
     def forward_distance_to(self, destination: "Color") -> int:
         start_position = self.value
@@ -47,11 +48,16 @@ def parse(raw_bytes: bytes) -> Data:
 
 
 def part1(program: Data) -> Answer:
-    current = Color.RED
+    waypoints = cycle(Color)
+    next(waypoints)  # The robot starts on the first red waypoint.
+
     distance = 0
     for destination in program:
-        distance += current.forward_distance_to(destination)
-        current = destination
+        # Walk forward until we reach the requested color.
+        for waypoint in waypoints:
+            distance += 1
+            if waypoint == destination:
+                break
     return distance
 
 
@@ -60,22 +66,19 @@ def part2(program: Data) -> Answer:
     # For example, "rybryb" gives us two reds, two yellows, and two blues.
     bag = Counter(program)
 
+    # Use color groups in greedy order: red, violet, blue, green, yellow, orange.
+    # Skipping absent colors preserves that order around the cycle.
+    color_groups = sorted(bag, key=Color.RED.forward_distance_to, reverse=True)
+
     current_color = Color.RED
     total_distance = 0
+    for color in color_groups:
+        instruction_count = bag[color]
 
-    while bag:
-        # Which colors can we still ask the robot to visit?
-        available_colors = bag.keys()
-
-        # Pick the instruction that moves the robot furthest on this move.
-        chosen_color = max(available_colors, key=current_color.forward_distance_to)
-
-        # Use up one instruction and move to the next waypoint of that color.
-        bag[chosen_color] -= 1
-        if bag[chosen_color] == 0:
-            del bag[chosen_color]
-        total_distance += current_color.forward_distance_to(chosen_color)
-        current_color = chosen_color
+        # Reach this color, then use its remaining instructions for full laps.
+        total_distance += current_color.forward_distance_to(color)
+        total_distance += (instruction_count - 1) * len(Color)
+        current_color = color
 
     return total_distance
 
