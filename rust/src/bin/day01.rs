@@ -54,11 +54,26 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use aoc_2026::read_file;
+    use std::path::Path;
 
     #[test]
-    fn sample_answers() {
-        let data = parse(include_bytes!("../../../data/samples/day01.txt")).unwrap();
-        assert_eq!(part1(&data), 186276);
-        assert_eq!(part2(&data), 193050);
+    fn part1_sample() -> Result<(), Box<dyn Error>> {
+        let input_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day01.txt");
+        let bytes = read_file(&input_path)?;
+        let data = parse(&bytes)?;
+        let answer = part1(&data);
+        assert_eq!(answer, 186276);
+        Ok(())
+    }
+
+    #[test]
+    fn part2_sample() -> Result<(), Box<dyn Error>> {
+        let input_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day01.txt");
+        let bytes = read_file(&input_path)?;
+        let data = parse(&bytes)?;
+        let answer = part2(&data);
+        assert_eq!(answer, 193050);
+        Ok(())
     }
 }

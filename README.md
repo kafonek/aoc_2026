@@ -185,6 +185,11 @@ Work one part at a time:
 3. Implement parsing and solving until the sample test passes.
 4. Run the solution against the real input.
 
+Each main sample test reads a file, parses its bytes, solves one part, and
+asserts the expected answer. Day 2 has a separate `data/samples/day02_part2.txt`
+fixture because Part 2 supplies a different example; additional short examples
+remain inline in the tests.
+
 Rust sample tests live at the bottom of each day's source file. Python uses
 `python/test_samples.py` and the standard-library `unittest` module; no extra
 test dependency is needed. Tests check the puzzle's expected answers, not

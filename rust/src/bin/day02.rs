@@ -100,31 +100,49 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use aoc_2026::read_file;
+    use std::path::Path;
 
     #[test]
-    fn part1_sample() {
-        let data = parse(include_bytes!("../../../data/samples/day02.txt")).unwrap();
-        assert_eq!(part1(&data), 16);
+    fn part1_sample() -> Result<(), Box<dyn Error>> {
+        let input_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day02.txt");
+        let bytes = read_file(&input_path)?;
+        let data = parse(&bytes)?;
+        let answer = part1(&data);
+        assert_eq!(answer, 16);
+        Ok(())
+    }
+
+    #[test]
+    fn part2_sample() -> Result<(), Box<dyn Error>> {
+        let input_path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/samples/day02_part2.txt");
+        let bytes = read_file(&input_path)?;
+        let data = parse(&bytes)?;
+        let answer = part2(&data);
+        assert_eq!(answer, 32);
+        Ok(())
     }
 
     #[test]
     fn part1_additional_examples() {
         for (program, expected) in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)] {
             let data = parse(program.as_bytes()).unwrap();
-            assert_eq!(part1(&data), expected, "program: {program}");
+            let answer = part1(&data);
+            assert_eq!(answer, expected, "program: {program}");
         }
     }
 
     #[test]
-    fn part2_examples() {
+    fn part2_additional_examples() {
         for (program, expected) in [
-            ("rybryb", 32),
             ("vrvbvg", 33),
             ("groovyyoyo", 55),
             ("roygbvroygbvroygbv", 103),
         ] {
             let data = parse(program.as_bytes()).unwrap();
-            assert_eq!(part2(&data), expected, "program: {program}");
+            let answer = part2(&data);
+            assert_eq!(answer, expected, "program: {program}");
         }
     }
 }
