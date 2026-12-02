@@ -2,8 +2,9 @@
 
 use cached::macros::cached;
 use std::error::Error;
+use strum::{EnumCount, EnumIter, IntoEnumIterator};
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq)]
+#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumIter, EnumCount)]
 enum Color {
     Red = 0,
     Orange = 1,
@@ -11,17 +12,6 @@ enum Color {
     Green = 3,
     Blue = 4,
     Violet = 5,
-}
-
-impl Color {
-    const ALL: [Self; 6] = [
-        Self::Red,
-        Self::Orange,
-        Self::Yellow,
-        Self::Green,
-        Self::Blue,
-        Self::Violet,
-    ];
 }
 
 impl TryFrom<char> for Color {
@@ -49,7 +39,7 @@ fn forward_distance(source: Color, destination: Color) -> usize {
         end_position - start_position
     } else {
         // Always move forward, even when asked for the current color.
-        Color::ALL.len() - start_position + end_position
+        Color::COUNT - start_position + end_position
     }
 }
 
@@ -78,31 +68,24 @@ fn part1(program: &Data) -> Answer {
 
 fn part2(program: &Data) -> Answer {
     // Count how many times we can still ask for each color.
-    let mut counts = [0_usize; Color::ALL.len()];
+    let mut instructions_left = [0_usize; Color::COUNT];
     for &color in program {
-        counts[color as usize] += 1;
+        instructions_left[color as usize] += 1;
     }
 
     let mut current = Color::Red;
     let mut distance = 0;
-    for _ in program {
-        // Choose the color that takes us furthest among those still available.
-        let mut destination = current;
-        let mut longest_distance = 0;
-        for color in Color::ALL {
-            if counts[color as usize] == 0 {
-                continue;
-            }
-            let steps = forward_distance(current, color);
-            if steps > longest_distance {
-                destination = color;
-                longest_distance = steps;
-            }
-        }
+    for _ in 0..program.len() {
+        // Each remaining color offers one possible next waypoint.
+        let next_waypoints = Color::iter().filter(|&color| instructions_left[color as usize] > 0);
 
-        // Use that instruction and move the robot.
-        counts[destination as usize] -= 1;
-        distance += longest_distance as Answer;
+        // Choose whichever next waypoint is furthest ahead.
+        let destination = next_waypoints
+            .max_by_key(|&color| forward_distance(current, color))
+            .expect("An instruction remains for every move");
+
+        distance += forward_distance(current, destination) as Answer;
+        instructions_left[destination as usize] -= 1;
         current = destination;
     }
     distance

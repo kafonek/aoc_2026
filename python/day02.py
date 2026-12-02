@@ -55,27 +55,21 @@ def part1(program: Data) -> Answer:
 
 def part2(program: Data) -> Answer:
     # Count how many times we can still ask for each color.
-    counts = [0] * len(Color)
+    instructions_left = [0] * len(Color)
     for color in program:
-        counts[color] += 1
+        instructions_left[color] += 1
 
     current = Color.RED
     distance = 0
-    for _ in program:
-        # Choose the color that takes us furthest among those still available.
-        destination = current
-        longest_distance = 0
-        for color in Color:
-            if counts[color] == 0:
-                continue
-            steps = current.forward_distance_to(color)
-            if steps > longest_distance:
-                destination = color
-                longest_distance = steps
+    for _ in range(len(program)):
+        # Each remaining color offers one possible next waypoint.
+        next_waypoints = [color for color in Color if instructions_left[color] > 0]
 
-        # Use that instruction and move the robot.
-        counts[destination] -= 1
-        distance += longest_distance
+        # Choose whichever next waypoint is furthest ahead.
+        destination = max(next_waypoints, key=current.forward_distance_to)
+
+        distance += current.forward_distance_to(destination)
+        instructions_left[destination] -= 1
         current = destination
     return distance
 
