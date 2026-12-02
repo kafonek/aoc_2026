@@ -2,7 +2,6 @@
 
 from collections import Counter
 from enum import IntEnum
-from functools import cache
 from itertools import chain, cycle
 from typing import TypeAlias
 
@@ -17,8 +16,6 @@ class Color(IntEnum):
     BLUE = 4
     VIOLET = 5
 
-    # Remember each pair's distance after its first use.
-    @cache
     def forward_distance_to(self, destination: "Color") -> int:
         start_position = self.value
         end_position = destination.value

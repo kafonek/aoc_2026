@@ -1,6 +1,5 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
-use cached::macros::cached;
 use std::{collections::HashMap, error::Error};
 use strum::{EnumCount, EnumIter, IntoEnumIterator};
 
@@ -30,8 +29,6 @@ impl TryFrom<char> for Color {
     }
 }
 
-// Remember each pair's distance after its first use.
-#[cached]
 fn forward_distance(source: Color, destination: Color) -> usize {
     let start_position = source as usize;
     let end_position = destination as usize;
