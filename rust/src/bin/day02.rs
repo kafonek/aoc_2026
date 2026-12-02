@@ -1,32 +1,22 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
 use std::{collections::HashMap, error::Error};
-use strum::{EnumCount, EnumIter, IntoEnumIterator};
+use strum::{EnumCount, EnumIter, EnumString, IntoEnumIterator};
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount, EnumIter)]
+#[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount, EnumIter, EnumString)]
 enum Color {
+    #[strum(serialize = "r")]
     Red = 0,
+    #[strum(serialize = "o")]
     Orange = 1,
+    #[strum(serialize = "y")]
     Yellow = 2,
+    #[strum(serialize = "g")]
     Green = 3,
+    #[strum(serialize = "b")]
     Blue = 4,
+    #[strum(serialize = "v")]
     Violet = 5,
-}
-
-impl TryFrom<char> for Color {
-    type Error = String;
-
-    fn try_from(letter: char) -> Result<Self, Self::Error> {
-        match letter {
-            'r' => Ok(Self::Red),
-            'o' => Ok(Self::Orange),
-            'y' => Ok(Self::Yellow),
-            'g' => Ok(Self::Green),
-            'b' => Ok(Self::Blue),
-            'v' => Ok(Self::Violet),
-            _ => Err(format!("Unknown waypoint color: {letter}")),
-        }
-    }
 }
 
 fn forward_distance(source: Color, destination: Color) -> usize {
@@ -49,7 +39,7 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     let text = std::str::from_utf8(bytes)?;
     let mut data = Vec::new();
     for letter in text.trim().chars() {
-        data.push(Color::try_from(letter)?);
+        data.push(letter.to_string().parse::<Color>()?);
     }
     Ok(data)
 }
