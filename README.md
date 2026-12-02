@@ -230,13 +230,6 @@ if __name__ == "__main__":
 Then `just run day01` and `just bench day01` compare the two implementations.
 Cargo discovers each day's binary in `rust/src/bin/` automatically.
 
-From `rust/`, these commands check formatting and lint warnings before committing:
-
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-```
-
 ## Continuous integration
 
 [GitHub Actions](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
@@ -246,6 +239,13 @@ shows the status of the latest CI run on `main`.
 The workflow checks Rust formatting, Clippy, and sample tests, plus Python
 formatting, linting, and sample tests. Python linting uses Ruff, installed as a
 development dependency by `uv sync`. There is no coverage reporting.
+
+From `rust/`, these commands check formatting and lint warnings before committing:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
 
 The Python checks can also run locally from `python/`:
 
