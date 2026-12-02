@@ -1,6 +1,7 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
-use std::{collections::HashMap, error::Error};
+use counter::Counter;
+use std::error::Error;
 use strum::{EnumCount, EnumIter, EnumString, IntoEnumIterator};
 
 // read -> bytes, parse -> Data type, solve -> Answer type
@@ -64,10 +65,7 @@ fn part1(program: &Data) -> Answer {
 fn part2(program: &Data) -> Answer {
     // Forget the original order: put the instructions in a bag, counted by color.
     // For example, "rybryb" gives us two reds, two yellows, and two blues.
-    let mut bag: HashMap<Color, usize> = HashMap::new();
-    for &color in program {
-        *bag.entry(color).or_insert(0) += 1;
-    }
+    let bag: Counter<Color> = program.iter().copied().collect();
 
     // Repeating a color gives the longest move: a full lap of six steps.
     // Use up that color, then switch to the furthest available color.
