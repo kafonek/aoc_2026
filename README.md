@@ -1,7 +1,7 @@
 # Advent of Code 2026: Rust and Python
 
 This repository is a learning tool for comparing Rust and Python implementations
-of Advent of Code problems. We use similar problem-solving approaches in both
+of Advent of Code problems. The solutions use similar problem-solving approaches in both
 languages, prioritizing readable code and making differences in syntax and
 performance easy to explore.
 
@@ -47,8 +47,8 @@ justfile                  Run and benchmark both languages
 ```
 
 Advent of Code solutions generally involve reading an input file, parsing it
-into useful data structures, and solving two related problems. We separate
-these steps into functions:
+into useful data structures, and solving two related problems. These steps
+are separated into functions:
 
 - `read_file`: file path → bytes, provided by each language's library.
 - `parse`: bytes → structured data, defined for each day.
@@ -148,7 +148,7 @@ Neither recipe automatically checks that the answers match.
 
 ## Development
 
-Each day, my approach to iterating towards a solution roughly breaks down like this:
+Each day's development process roughly breaks down into these steps:
 
 1. Read the problem and download the real puzzle input to `data/<day>.txt`.
 2. Create `python/<day>.py` and `rust/src/bin/<day>.rs`.
@@ -157,22 +157,23 @@ Each day, my approach to iterating towards a solution roughly breaks down like t
 4. Implement parsing and solving until the sample test passes.
 5. Run the code against the real input and submit the answer on the puzzle page.
 
-For example, I run Day 1's sample tests from the repository root with:
+These commands run Day 1's sample tests from the repository root:
 
 ```sh
 cargo test --manifest-path rust/Cargo.toml --bin day01
 uv run --project python python -m unittest discover -s python -p 'day01.py'
 ```
 
-For all days, I use `--workspace` instead of `--bin day01` in Rust and
+Running tests for all days uses `--workspace` instead of `--bin day01` in Rust and
 `-p 'day*.py'` in Python. From `python/`, the single-day command is shorter:
 
 ```sh
 uv run python -m unittest day01
 ```
 
-I work on one part at a time. Once Part 1's sample passes, I can run it against
-real input before Part 2 exists. The Rust entry point looks like this:
+Development proceeds one part at a time. Once Part 1's sample passes, the
+solution can run against real input before Part 2 exists. The Rust entry point
+looks like this:
 
 ```rust
 use std::{error::Error, path::Path};
@@ -199,7 +200,7 @@ if __name__ == "__main__":
     print(part1(data))
 ```
 
-I run these directly while iterating:
+These commands run the solutions directly during development:
 
 ```sh
 # From the repository root:
@@ -213,10 +214,10 @@ cargo run --bin day01
 uv run day01.py
 ```
 
-Raw Rust commands use a debug build unless I add `--release`. Input paths resolve
+Raw Rust commands use a debug build unless `--release` is specified. Input paths resolve
 relative to the repository, so either working directory works.
 
-Once both parts are ready, I switch to the shared runner for answers and timing:
+Once both parts are ready, the entry point uses the shared runner for answers and timing:
 
 ```rust
 fn main() -> Result<(), Box<dyn Error>> {
@@ -234,7 +235,7 @@ if __name__ == "__main__":
 Then `just run day01` and `just bench day01` compare the two implementations.
 Cargo discovers each day's binary in `rust/src/bin/` automatically.
 
-Before committing, I check Rust formatting and lint warnings:
+These commands check Rust formatting and lint warnings before committing:
 
 ```sh
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check
