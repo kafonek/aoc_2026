@@ -3,7 +3,10 @@
 use counter::Counter;
 use std::{cmp::Reverse, error::Error};
 
-// read -> bytes, parse -> Data type, solve -> Answer type
+// Each day's problem has three general steps:
+// read(path) -> bytes
+// parse(bytes) -> Data type
+// solve(Data type) -> Answer type
 type Data = Vec<u32>;
 type Answer = u128;
 

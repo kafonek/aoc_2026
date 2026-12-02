@@ -6,7 +6,10 @@ from typing import TypeAlias
 from lib import run
 
 
-# read -> bytes, parse -> Data type, solve -> Answer type
+# Each day's problem has three general steps:
+# read(path) -> bytes
+# parse(bytes) -> Data type
+# solve(Data type) -> Answer type
 Data: TypeAlias = list[int]
 Answer: TypeAlias = int
 
