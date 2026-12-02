@@ -1,4 +1,5 @@
 """Day 2: follow repeating colored waypoints and count the distance traveled."""
+# https://adventofcode.com/2026/day/2
 
 from collections import Counter
 from enum import IntEnum

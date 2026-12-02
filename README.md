@@ -178,6 +178,29 @@ Neither recipe automatically checks that the answers match.
 
 ## Development
 
+Work one part at a time:
+
+1. Read the problem statement and explain the rules in your own words.
+2. Write a test using the supplied sample and its expected answer.
+3. Implement parsing and solving until the sample test passes.
+4. Run the solution against the real input.
+
+Rust sample tests live at the bottom of each day's source file. Python uses
+`python/test_samples.py` and the standard-library `unittest` module; no extra
+test dependency is needed. Tests check the puzzle's expected answers, not
+whether Python and Rust happen to agree.
+
+From the repository root:
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --bin day01
+uv run --project python python -m unittest discover -s python -p 'test_*.py'
+```
+
+Change `day01` to the day you are developing, or use `--workspace` instead of
+`--bin day01` to run all Rust tests. Add each new puzzle's link at the top of
+its source files.
+
 For a new day, add these files:
 
 ```text
@@ -292,8 +315,8 @@ cargo fmt --manifest-path rust/Cargo.toml --all -- --check
 cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
 ```
 
-There are no unit tests or test recipe. Inspect the known sample answers and
-compare the two implementations' output.
+Keep tests focused on the supplied examples. Run tests with Cargo and unittest;
+the just recipes remain `run` and `bench` for comparing the implementations.
 
 ## Optional tracing and environment defaults
 

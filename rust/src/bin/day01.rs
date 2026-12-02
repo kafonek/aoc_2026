@@ -1,4 +1,5 @@
 //! Day 1: multiply the three most and least frequent container IDs.
+//! https://adventofcode.com/2026/day/1
 
 use counter::Counter;
 use std::{cmp::Reverse, error::Error};
@@ -48,4 +49,16 @@ fn part2(ids: &Data) -> Answer {
 
 fn main() -> Result<(), Box<dyn Error>> {
     aoc_2026::run("data/samples/day01.txt", parse, part1, part2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sample_answers() {
+        let data = parse(include_bytes!("../../../data/samples/day01.txt")).unwrap();
+        assert_eq!(part1(&data), 186276);
+        assert_eq!(part2(&data), 193050);
+    }
 }

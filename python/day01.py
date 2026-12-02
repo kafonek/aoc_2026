@@ -1,4 +1,5 @@
 """Day 1: multiply the three most and least frequent container IDs."""
+# https://adventofcode.com/2026/day/1
 
 from collections import Counter
 from typing import TypeAlias

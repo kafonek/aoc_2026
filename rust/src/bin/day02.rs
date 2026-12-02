@@ -1,4 +1,5 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
+//! https://adventofcode.com/2026/day/2
 
 use counter::Counter;
 use std::error::Error;
@@ -94,4 +95,36 @@ fn part2(program: &Data) -> Answer {
 
 fn main() -> Result<(), Box<dyn Error>> {
     aoc_2026::run("data/samples/day02.txt", parse, part1, part2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn part1_sample() {
+        let data = parse(include_bytes!("../../../data/samples/day02.txt")).unwrap();
+        assert_eq!(part1(&data), 16);
+    }
+
+    #[test]
+    fn part1_additional_examples() {
+        for (program, expected) in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)] {
+            let data = parse(program.as_bytes()).unwrap();
+            assert_eq!(part1(&data), expected, "program: {program}");
+        }
+    }
+
+    #[test]
+    fn part2_examples() {
+        for (program, expected) in [
+            ("rybryb", 32),
+            ("vrvbvg", 33),
+            ("groovyyoyo", 55),
+            ("roygbvroygbvroygbv", 103),
+        ] {
+            let data = parse(program.as_bytes()).unwrap();
+            assert_eq!(part2(&data), expected, "program: {program}");
+        }
+    }
 }
