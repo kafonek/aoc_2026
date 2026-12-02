@@ -1,8 +1,9 @@
 //! Day 2: follow repeating colored waypoints and count the distance traveled.
 
-use std::{error::Error, sync::OnceLock};
+use cached::macros::cached;
+use std::error::Error;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Hash, PartialEq, Eq)]
 enum Color {
     Red = 0,
     Orange = 1,
@@ -23,19 +24,20 @@ impl Color {
     ];
 
     fn forward_distance_to(self, destination: Self) -> usize {
-        // Remember each pair's distance after its first use, across both parts.
-        static DISTANCES: [[OnceLock<usize>; 6]; 6] = [const { [const { OnceLock::new() }; 6] }; 6];
-        let start_position = self as usize;
-        let end_position = destination as usize;
+        forward_distance(self, destination)
+    }
+}
 
-        *DISTANCES[start_position][end_position].get_or_init(|| {
-            if end_position > start_position {
-                end_position - start_position
-            } else {
-                // Always move forward, even when asked for the current color.
-                Self::ALL.len() - start_position + end_position
-            }
-        })
+// Remember each pair's distance after its first use, across both parts.
+#[cached]
+fn forward_distance(source: Color, destination: Color) -> usize {
+    let start_position = source as usize;
+    let end_position = destination as usize;
+    if end_position > start_position {
+        end_position - start_position
+    } else {
+        // Always move forward, even when asked for the current color.
+        Color::ALL.len() - start_position + end_position
     }
 }
 

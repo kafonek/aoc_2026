@@ -7,7 +7,7 @@ performance easy to explore.
 
 ## Install the tools
 
-- [Rust and Cargo](https://rust-lang.org/install) via rustup: stable Rust, 1.85+.
+- [Rust and Cargo](https://rust-lang.org/install) via rustup: stable Rust, 1.95+ (required by the locked dependencies).
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python.
   See [installing Python](https://docs.astral.sh/uv/guides/install-python/);
   this project needs Python 3.10+.
