@@ -3,6 +3,10 @@
 use std::{collections::HashMap, error::Error};
 use strum::{EnumCount, EnumIter, EnumString, IntoEnumIterator};
 
+// The original instructions, in the order they appear in the file.
+type Data = Vec<Color>;
+type Answer = u128;
+
 #[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount, EnumIter, EnumString)]
 enum Color {
     #[strum(serialize = "r")]
@@ -29,10 +33,6 @@ fn forward_distance(source: Color, destination: Color) -> usize {
         Color::COUNT - start_position + end_position
     }
 }
-
-// The original instructions, in the order they appear in the file.
-type Data = Vec<Color>;
-type Answer = u128;
 
 // Turn file bytes into the sequence of colors the robot should visit.
 fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
