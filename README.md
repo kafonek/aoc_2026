@@ -1,6 +1,6 @@
 # Advent of Code 2026: Rust and Python
 
-[![CI](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
+[![CI](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
 
 This repository is a learning tool for comparing Rust and Python implementations
 of Advent of Code problems. The solutions use similar problem-solving approaches in both
@@ -241,8 +241,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 [GitHub Actions](https://github.com/kafonek/aoc_2026/actions/workflows/ci.yml)
 runs on pushes to `main` and pull requests targeting `main`. The badge above
-shows the status of the latest push checks on `main`. The Actions page also
-provides a **Run workflow** button for manually rerunning the checks.
+shows the status of the latest CI run on `main`.
 
 The workflow checks Rust formatting, Clippy, and sample tests, plus Python
 formatting, linting, and sample tests. Python linting uses Ruff, installed as a
