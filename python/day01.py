@@ -1,7 +1,6 @@
 """Day 1: multiply the three most and least frequent container IDs."""
 # https://adventofcode.com/2026/day/1
 
-import unittest
 from collections import Counter
 from typing import TypeAlias
 
@@ -45,61 +44,62 @@ def main() -> None:
     run("data/day01.txt", parse, part1, part2)
 
 
-class Day01Samples(unittest.TestCase):
-    def test_part1_sample(self) -> None:
-        raw_bytes = b"""57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76
-"""
-        data = parse(raw_bytes)
-        answer = part1(data)
-        self.assertEqual(answer, 186276)
-
-    def test_part2_sample(self) -> None:
-        raw_bytes = b"""57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76
-"""
-        data = parse(raw_bytes)
-        answer = part2(data)
-        self.assertEqual(answer, 193050)
-
-
 if __name__ == "__main__":
     main()
+else:
+    import unittest
+
+    class Day01Samples(unittest.TestCase):
+        def test_part1_sample(self) -> None:
+            raw_bytes = b"""57
+    57
+    55
+    57
+    76
+    78
+    57
+    45
+    43
+    78
+    43
+    76
+    43
+    78
+    57
+    45
+    57
+    76
+    43
+    43
+    76
+    """
+            data = parse(raw_bytes)
+            answer = part1(data)
+            self.assertEqual(answer, 186276)
+
+        def test_part2_sample(self) -> None:
+            raw_bytes = b"""57
+    57
+    55
+    57
+    76
+    78
+    57
+    45
+    43
+    78
+    43
+    76
+    43
+    78
+    57
+    45
+    57
+    76
+    43
+    43
+    76
+    """
+            data = parse(raw_bytes)
+            answer = part2(data)
+            self.assertEqual(answer, 193050)

@@ -1,7 +1,6 @@
 """Day 2: follow repeating colored waypoints and count the distance traveled."""
 # https://adventofcode.com/2026/day/2
 
-import unittest
 from collections import Counter
 from enum import IntEnum
 from itertools import chain, cycle
@@ -96,38 +95,39 @@ def main() -> None:
     run("data/day02.txt", parse, part1, part2)
 
 
-class Day02Samples(unittest.TestCase):
-    def test_part1_sample(self) -> None:
-        raw_bytes = b"obbvb"
-        data = parse(raw_bytes)
-        answer = part1(data)
-        self.assertEqual(answer, 16)
-
-    def test_part1_additional_examples(self) -> None:
-        for program, expected in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)]:
-            with self.subTest(program=program):
-                data = parse(program.encode("utf-8"))
-                answer = part1(data)
-                self.assertEqual(answer, expected)
-
-    def test_part2_sample(self) -> None:
-        raw_bytes = b"rybryb"
-        data = parse(raw_bytes)
-        answer = part2(data)
-        self.assertEqual(answer, 32)
-
-    def test_part2_additional_examples(self) -> None:
-        examples = [
-            ("vrvbvg", 33),
-            ("groovyyoyo", 55),
-            ("roygbvroygbvroygbv", 103),
-        ]
-        for program, expected in examples:
-            with self.subTest(program=program):
-                data = parse(program.encode("utf-8"))
-                answer = part2(data)
-                self.assertEqual(answer, expected)
-
-
 if __name__ == "__main__":
     main()
+else:
+    import unittest
+
+    class Day02Samples(unittest.TestCase):
+        def test_part1_sample(self) -> None:
+            raw_bytes = b"obbvb"
+            data = parse(raw_bytes)
+            answer = part1(data)
+            self.assertEqual(answer, 16)
+
+        def test_part1_additional_examples(self) -> None:
+            for program, expected in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)]:
+                with self.subTest(program=program):
+                    data = parse(program.encode("utf-8"))
+                    answer = part1(data)
+                    self.assertEqual(answer, expected)
+
+        def test_part2_sample(self) -> None:
+            raw_bytes = b"rybryb"
+            data = parse(raw_bytes)
+            answer = part2(data)
+            self.assertEqual(answer, 32)
+
+        def test_part2_additional_examples(self) -> None:
+            examples = [
+                ("vrvbvg", 33),
+                ("groovyyoyo", 55),
+                ("roygbvroygbvroygbv", 103),
+            ]
+            for program, expected in examples:
+                with self.subTest(program=program):
+                    data = parse(program.encode("utf-8"))
+                    answer = part2(data)
+                    self.assertEqual(answer, expected)

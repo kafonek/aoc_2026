@@ -79,10 +79,10 @@ Actual output from a local `just run day01` (real input):
 ```text
 Rust:
 Timing (one run; parent includes children):
-  run                    0.146 ms
-    read                 0.052 ms
-    parse                0.020 ms
-    solve                0.072 ms
+  run                    0.133 ms
+    read                 0.042 ms
+    parse                0.018 ms
+    solve                0.071 ms
       part1              0.036 ms
       part2              0.035 ms
 Part 1: 64195560
@@ -90,12 +90,12 @@ Part 2: 294123312
 
 Python:
 Timing (one run; parent includes children):
-  run                    0.538 ms
-    read                 0.043 ms
-    parse                0.095 ms
-    solve                0.340 ms
-      part1              0.206 ms
-      part2              0.115 ms
+  run                    0.570 ms
+    read                 0.061 ms
+    parse                0.100 ms
+    solve                0.341 ms
+      part1              0.209 ms
+      part2              0.113 ms
 Part 1: 64195560
 Part 2: 294123312
 ```
@@ -123,13 +123,13 @@ Actual output from `just bench day01` (build status omitted):
 ```text
 Benchmark 1: Rust (10 runs)
                 mean     ±       σ          min     …     max
-  Wall Time      5.6 ms  ±     0.7 ms       4.6 ms  …     7.0 ms
+  Wall Time      6.1 ms  ±     0.8 ms       4.8 ms  …     7.4 ms
   Memory         1.8 MiB ±     0.0 MiB      1.8 MiB …     1.8 MiB
 
 Benchmark 2: Python (10 runs)
                 mean     ±       σ          min     …     max
-  Wall Time     22.5 ms  ±     0.9 ms      21.4 ms  …    23.7 ms          +300.0%  (4.0x slower)
-  Memory        19.2 MiB ±     0.1 MiB     19.0 MiB …    19.3 MiB         +959.8%  (10.6x more)
+  Wall Time     22.7 ms  ±     1.3 ms      21.1 ms  …    24.9 ms          +273.0%  (3.7x slower)
+  Memory        19.3 MiB ±     0.1 MiB     19.1 MiB …    19.3 MiB         +959.5%  (10.6x more)
 ```
 
 These examples use Day 1's real input on macOS 26.7.3 (arm64), Rust 1.100.0,
