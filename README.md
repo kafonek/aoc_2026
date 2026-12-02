@@ -7,7 +7,7 @@ performance easy to explore.
 
 ## Install the tools
 
-- [Rust and Cargo](https://rust-lang.org/install) via rustup: stable Rust, 1.85+.
+- [Rust and Cargo](https://rust-lang.org/install) via rustup: this repository pins Rust 1.100.0.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python.
   See [installing Python](https://docs.astral.sh/uv/guides/install-python/);
   this project needs Python 3.10+.
@@ -15,6 +15,11 @@ performance easy to explore.
   `cargo install just`.
 - [Hyperfine](https://github.com/sharkdp/hyperfine#installation):
   `brew install hyperfine` or `cargo install hyperfine --locked`.
+
+`rust-toolchain.toml` selects Rust 1.100.0 automatically when you run Cargo
+from this repository or its subdirectories. With rustup installed, missing
+toolchain components are downloaded on first use, including rustfmt and Clippy.
+The committed `rust/Cargo.lock` fixes dependency versions as well.
 
 Run `uv sync --project python` from the repository root. The just recipes use
 Bash; use WSL on Windows.
