@@ -24,9 +24,18 @@ class Vector:
     def between(cls, start: Point, end: Point) -> "Vector":
         return cls(end.x - start.x, end.y - start.y)
 
-    def rotate_clockwise(self) -> "Vector":
-        # With y increasing downward, right becomes down.
-        return Vector(-self.dy, self.dx)
+    def rotate(self, degrees: int) -> "Vector":
+        """Rotate by whole quarter-turns; positive degrees turn clockwise."""
+        if degrees % 90 != 0:
+            raise GridError("Rotation must be a multiple of 90 degrees")
+        angle = degrees % 360
+        if angle == 0:
+            return self
+        if angle == 90:
+            return Vector(-self.dy, self.dx)
+        if angle == 180:
+            return Vector(-self.dx, -self.dy)
+        return Vector(self.dy, -self.dx)
 
 
 @dataclass(frozen=True, slots=True)

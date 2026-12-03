@@ -29,12 +29,26 @@ impl Vector {
         }
     }
 
-    pub fn rotate_clockwise(self) -> Self {
-        // With y increasing downward, right becomes down.
-        Self {
-            dx: -self.dy,
-            dy: self.dx,
+    /// Rotate by whole quarter-turns; positive degrees turn clockwise.
+    pub fn rotate(self, degrees: i32) -> Result<Self, GridError> {
+        if degrees % 90 != 0 {
+            return Err(GridError::InvalidRotation);
         }
+        Ok(match degrees.rem_euclid(360) {
+            0 => self,
+            90 => Self {
+                dx: -self.dy,
+                dy: self.dx,
+            },
+            180 => Self {
+                dx: -self.dx,
+                dy: -self.dy,
+            },
+            _ => Self {
+                dx: self.dy,
+                dy: -self.dx,
+            },
+        })
     }
 }
 
@@ -51,6 +65,7 @@ pub struct Grid<T> {
 #[derive(Debug)]
 pub enum GridError {
     UnequalRowWidths,
+    InvalidRotation,
     ZeroLengthSide,
     OutOfGrid,
 }
@@ -58,6 +73,7 @@ pub enum GridError {
 impl std::fmt::Display for GridError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
+            Self::InvalidRotation => "Rotation must be a multiple of 90 degrees",
             Self::UnequalRowWidths => "Grid rows must have the same width",
             Self::ZeroLengthSide => "A square must have a nonzero side",
             Self::OutOfGrid => "A square corner is outside the grid",
@@ -110,7 +126,7 @@ impl<T> Grid<T> {
         if side.dx == 0 && side.dy == 0 {
             return Err(GridError::ZeroLengthSide);
         }
-        let turned_side = side.rotate_clockwise();
+        let turned_side = side.rotate(90)?;
         let second = start.shifted_by(side);
         let third = second.shifted_by(turned_side);
         let fourth = start.shifted_by(turned_side);
