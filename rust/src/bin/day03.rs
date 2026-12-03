@@ -11,7 +11,9 @@ use std::error::Error;
 type Data = Grid<bool>;
 type Answer = u128;
 
-/// Check all four tree corners clockwise from a cell in this grid.
+/// The search pairs # (tree) cells with trees to the right, on the same row or below.
+/// That pair could form the first side of a square. Build the remaining corners
+/// clockwise, stopping early if a corner is outside the grid or is not a # (tree).
 fn forms_tree_square(grid: &Data, start: &Cell<bool>, side: Vector) -> bool {
     if side.dx == 0 && side.dy == 0 {
         return false; // A zero-length side is not a square.
@@ -40,7 +42,7 @@ fn forms_tree_square(grid: &Data, start: &Cell<bool>, side: Vector) -> bool {
     fourth.value
 }
 
-// Turn file bytes into rows of tree locations: true for a tree, false for ground.
+// Turn file bytes into a grid: true for # (tree), false for . (ground).
 fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     let text = std::str::from_utf8(bytes)?;
     let mut data = Vec::new();

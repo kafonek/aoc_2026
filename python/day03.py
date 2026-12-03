@@ -15,7 +15,11 @@ Answer: TypeAlias = int
 
 
 def forms_tree_square(grid: Data, start: Cell[bool], side: Vector) -> bool:
-    """Check all four tree corners clockwise from a cell in this grid."""
+    """The search pairs # (tree) cells with trees to the right, on the same row or below.
+
+    That pair could form the first side of a square. Build the remaining corners
+    clockwise, stopping early if a corner is outside the grid or is not a # (tree).
+    """
     if side.dx == 0 and side.dy == 0:
         return False  # A zero-length side is not a square.
     if not start.value:
@@ -36,7 +40,7 @@ def forms_tree_square(grid: Data, start: Cell[bool], side: Vector) -> bool:
     return True
 
 
-# Turn file bytes into rows of tree locations: True for a tree, False for ground.
+# Turn file bytes into a grid: True for # (tree), False for . (ground).
 def parse(raw_bytes: bytes) -> Data:
     text = raw_bytes.decode("utf-8")
     data = []
