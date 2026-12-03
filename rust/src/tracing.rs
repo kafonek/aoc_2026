@@ -1,4 +1,7 @@
-//! Render completed spans as one small timing tree for this synchronous runner.
+//! Custom timing-tree display for just run.
+//!
+//! Mostly display code: collect completed spans and format their nested durations.
+//! Also configure opt-in tracing and provide span guards for the shared runner.
 
 use ::tracing::{Id, Subscriber, span::Attributes};
 use std::{env, error::Error, time::Instant};

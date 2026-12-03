@@ -30,22 +30,26 @@ Bash; use WSL on Windows.
 
 ```text
 data/
-  day01.txt              Real puzzle input
-  day02.txt              Real puzzle input
+  day01.txt                        Real puzzle input
+  day02.txt                        Real puzzle input
+  day03.txt                        Real puzzle input
 python/
-  day01.py               Parsing and solving functions
-  lib.py                 Shared file reader and instrumented pipeline
-  tracing.py           Custom timing-tree display for "just run"
+  day01.py, day02.py, day03.py     Parsing, solving, and sample tests
+  grid.py                          Shared grid and coordinate primitives
+  lib.py                           Shared file reader and instrumented pipeline
+  tracing.py                       Custom timing-tree display for "just run"
   pyproject.toml
   uv.lock
 rust/
-  Cargo.toml             Workspace/package; binaries discovered automatically
+  Cargo.toml                       Workspace/package; binaries discovered automatically
   Cargo.lock
   src/
-    bin/day01.rs          Parsing and solving functions
-    lib.rs                Shared file reader and instrumented pipeline
-    tracing.rs          Custom timing-tree display for "just run"
-justfile                  Run and benchmark both languages
+    bin/
+      day01.rs, day02.rs, day03.rs Parsing, solving, and sample tests
+    grid.rs                        Shared grid and coordinate primitives
+    lib.rs                         Shared file reader and instrumented pipeline
+    tracing.rs                     Custom timing-tree display for "just run"
+justfile                           Run and benchmark both languages
 ```
 
 Advent of Code solutions generally involve reading an input file, parsing it

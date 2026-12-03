@@ -1,4 +1,8 @@
-"""Opt-in local OpenTelemetry output; no collector or network exporter."""
+"""Custom timing-tree display for just run.
+
+Mostly display code: collect completed spans and format their nested durations.
+Also configure opt-in tracing; no collector or network exporter is used.
+"""
 
 import os
 import sys
