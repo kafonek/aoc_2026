@@ -102,3 +102,195 @@ fn part2(grid: &Data) -> Answer {
 fn main() -> Result<(), Box<dyn Error>> {
     aoc_2026::run("data/day03.txt", parse, part1, part2)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn part1_sample() -> Result<(), Box<dyn Error>> {
+        let input = b"#####
+#####
+#####
+#####
+#####";
+        let data = parse(input)?;
+        let answer = part1(&data);
+        assert_eq!(answer, 30);
+        Ok(())
+    }
+
+    #[test]
+    fn part1_additional_examples() -> Result<(), Box<dyn Error>> {
+        let examples = [
+            (
+                "#...#
+.....
+.....
+.....
+#...#",
+                1,
+            ),
+            (
+                ".#..#
+.....
+.....
+.#..#
+.....",
+                1,
+            ),
+            (
+                ".....
+.....
+.##..
+.##..
+.....",
+                1,
+            ),
+            (
+                "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+                1,
+            ),
+            (
+                "#..#
+.##.
+.##.
+#..#",
+                2,
+            ),
+            (
+                "#...#
+.....
+..#.#
+.....
+#.#.#",
+                2,
+            ),
+            (
+                "#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#",
+                2,
+            ),
+            (
+                ".##..
+.##.#
+.....
+#.##.
+..##.",
+                2,
+            ),
+            (
+                "#.#.#
+.....
+#.#.#
+.....
+#.#.#",
+                5,
+            ),
+        ];
+        for (map, expected) in examples {
+            let data = parse(map.as_bytes())?;
+            let answer = part1(&data);
+            assert_eq!(answer, expected, "map:\n{map}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn part2_sample() -> Result<(), Box<dyn Error>> {
+        let input = b"#######
+#######
+#######
+#######
+#######
+#######
+#######";
+        let data = parse(input)?;
+        let answer = part2(&data);
+        assert_eq!(answer, 196);
+        Ok(())
+    }
+
+    #[test]
+    fn part2_additional_examples() -> Result<(), Box<dyn Error>> {
+        let examples = [
+            (
+                "#...#
+.....
+.....
+.....
+#...#",
+                1,
+            ),
+            (
+                "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+                5,
+            ),
+            (
+                ".#...
+....#
+.....
+#....
+...#.",
+                1,
+            ),
+            (
+                "..#..
+.....
+#...#
+.....
+..#..",
+                1,
+            ),
+            (
+                "....#..
+.......
+#......
+.......
+......#
+.......
+..#....",
+                1,
+            ),
+            (
+                "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#",
+                6,
+            ),
+            (
+                "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..",
+                6,
+            ),
+        ];
+        for (map, expected) in examples {
+            let data = parse(map.as_bytes())?;
+            let answer = part2(&data);
+            assert_eq!(answer, expected, "map:\n{map}");
+        }
+        Ok(())
+    }
+}

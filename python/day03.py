@@ -93,3 +93,181 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+else:
+    import unittest
+
+    class Day03Samples(unittest.TestCase):
+        def test_part1_sample(self) -> None:
+            raw_bytes = b"""#####
+#####
+#####
+#####
+#####"""
+            data = parse(raw_bytes)
+            answer = part1(data)
+            self.assertEqual(answer, 30)
+
+        def test_part1_additional_examples(self) -> None:
+            examples = [
+                (
+                    b"""#...#
+.....
+.....
+.....
+#...#""",
+                    1,
+                ),
+                (
+                    b""".#..#
+.....
+.....
+.#..#
+.....""",
+                    1,
+                ),
+                (
+                    b""".....
+.....
+.##..
+.##..
+.....""",
+                    1,
+                ),
+                (
+                    b"""#.###
+.##.#
+##.##
+.#.#.
+.##.#""",
+                    1,
+                ),
+                (
+                    b"""#..#
+.##.
+.##.
+#..#""",
+                    2,
+                ),
+                (
+                    b"""#...#
+.....
+..#.#
+.....
+#.#.#""",
+                    2,
+                ),
+                (
+                    b"""#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#""",
+                    2,
+                ),
+                (
+                    b""".##..
+.##.#
+.....
+#.##.
+..##.""",
+                    2,
+                ),
+                (
+                    b"""#.#.#
+.....
+#.#.#
+.....
+#.#.#""",
+                    5,
+                ),
+            ]
+            for raw_bytes, expected in examples:
+                with self.subTest(map=raw_bytes.decode("utf-8")):
+                    data = parse(raw_bytes)
+                    answer = part1(data)
+                    self.assertEqual(answer, expected)
+
+        def test_part2_sample(self) -> None:
+            raw_bytes = b"""#######
+#######
+#######
+#######
+#######
+#######
+#######"""
+            data = parse(raw_bytes)
+            answer = part2(data)
+            self.assertEqual(answer, 196)
+
+        def test_part2_additional_examples(self) -> None:
+            examples = [
+                (
+                    b"""#...#
+.....
+.....
+.....
+#...#""",
+                    1,
+                ),
+                (
+                    b"""#.###
+.##.#
+##.##
+.#.#.
+.##.#""",
+                    5,
+                ),
+                (
+                    b""".#...
+....#
+.....
+#....
+...#.""",
+                    1,
+                ),
+                (
+                    b"""..#..
+.....
+#...#
+.....
+..#..""",
+                    1,
+                ),
+                (
+                    b"""....#..
+.......
+#......
+.......
+......#
+.......
+..#....""",
+                    1,
+                ),
+                (
+                    b"""#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#""",
+                    6,
+                ),
+                (
+                    b"""..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..""",
+                    6,
+                ),
+            ]
+            for raw_bytes, expected in examples:
+                with self.subTest(map=raw_bytes.decode("utf-8")):
+                    data = parse(raw_bytes)
+                    answer = part2(data)
+                    self.assertEqual(answer, expected)
