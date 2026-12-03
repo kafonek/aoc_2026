@@ -3,7 +3,7 @@
 
 from typing import TypeAlias
 
-from grid import Grid, OutOfGrid, Vector
+from grid import Grid, Vector
 from lib import run
 
 # Each day's problem has three general steps:
@@ -38,11 +38,8 @@ def part1(grid: Data) -> Answer:
             if neighbor.point.y != start.point.y:
                 break
             side = Vector.between(start.point, neighbor.point)
-            try:
-                square = grid.snapshot_square(start.point, side)
-            except OutOfGrid:
-                continue
-            if square.is_all_true():
+            square = grid.snapshot_square(start.point, side)
+            if square is not None and square.is_all_true():
                 squares += 1
     return squares
 
@@ -58,11 +55,8 @@ def part2(grid: Data) -> Answer:
             if neighbor.point.x <= start.point.x:
                 continue
             side = Vector.between(start.point, neighbor.point)
-            try:
-                square = grid.snapshot_square(start.point, side)
-            except OutOfGrid:
-                continue
-            if square.is_all_true():
+            square = grid.snapshot_square(start.point, side)
+            if square is not None and square.is_all_true():
                 squares += 1
     return squares
 

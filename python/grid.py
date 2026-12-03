@@ -6,7 +6,7 @@ from typing import Generic, Iterator, TypeVar
 T = TypeVar("T")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Point:
     x: int
     y: int
@@ -15,7 +15,7 @@ class Point:
         return Point(self.x + vector.dx, self.y + vector.dy)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Vector:
     dx: int
     dy: int
@@ -29,13 +29,13 @@ class Vector:
         return Vector(-self.dy, self.dx)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Cell(Generic[T]):
     point: Point
     value: T
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SquareSnapshot(Generic[T]):
     """Four original cells in clockwise order; no grid values are copied."""
 
@@ -46,10 +46,6 @@ class SquareSnapshot(Generic[T]):
 
 
 class GridError(ValueError):
-    pass
-
-
-class OutOfGrid(GridError):
     pass
 
 
@@ -75,17 +71,40 @@ class Grid(Generic[T]):
             return None
         return row[point.x]
 
-    def snapshot_square(self, start: Point, side: Vector) -> SquareSnapshot[T]:
+    def snapshot_square(self, start: Point, side: Vector) -> SquareSnapshot[T] | None:
+        """Borrow the four corners clockwise, or return None if they do not fit."""
         if side.dx == 0 and side.dy == 0:
             raise GridError("A square must have a nonzero side")
-        turned_side = side.rotate_clockwise()
-        second = start.shifted_by(side)
-        third = second.shifted_by(turned_side)
-        fourth = start.shifted_by(turned_side)
-        cells = []
-        for point in (start, second, third, fourth):
-            cell = self.get(point)
-            if cell is None:
-                raise OutOfGrid("A square corner is outside the grid")
-            cells.append(cell)
-        return SquareSnapshot((cells[0], cells[1], cells[2], cells[3]))
+
+        # Work with coordinates first: most candidates extend outside the grid.
+        # Turning (dx, dy) clockwise gives (-dy, dx), since y increases downward.
+        second_x = start.x + side.dx
+        second_y = start.y + side.dy
+        third_x = second_x - side.dy
+        third_y = second_y + side.dx
+        fourth_x = start.x - side.dy
+        fourth_y = start.y + side.dx
+
+        height = len(self._rows)
+        width = len(self._rows[0]) if height else 0
+        if not (
+            0 <= start.x < width
+            and 0 <= start.y < height
+            and 0 <= second_x < width
+            and 0 <= second_y < height
+            and 0 <= third_x < width
+            and 0 <= third_y < height
+            and 0 <= fourth_x < width
+            and 0 <= fourth_y < height
+        ):
+            return None
+
+        # The cells already contain Points; no temporary corner objects are needed.
+        return SquareSnapshot(
+            (
+                self._rows[start.y][start.x],
+                self._rows[second_y][second_x],
+                self._rows[third_y][third_x],
+                self._rows[fourth_y][fourth_x],
+            )
+        )
