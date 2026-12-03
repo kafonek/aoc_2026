@@ -3,7 +3,7 @@
 Named cells, points, and vectors make movement and bounds checks easier to read
 than repeated index arithmetic on a flat list or list of lists. This small
 abstraction focuses on navigating cells; it does not need the table operations
-of pandas/Polars or the broader linear algebra tools of nalgebra in Rust.
+of pandas or the broader array operations of NumPy.
 Puzzle-specific rules stay in the day files.
 
 Coordinates use x to the right and y downward.
