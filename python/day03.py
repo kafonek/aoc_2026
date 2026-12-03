@@ -1,4 +1,4 @@
-"""Day 3: count squares at any rotation with a tree at each corner."""
+"""Day 3: find squares in a grid."""
 # https://adventofcode.com/2026/day/3
 
 from typing import TypeAlias
@@ -54,6 +54,7 @@ def parse(raw_bytes: bytes) -> Data:
     return Grid(data)
 
 
+# Count tree-corner squares with horizontal and vertical sides.
 def part1(grid: Data) -> Answer:
     trees = [cell for cell in grid if cell.value]
     squares = 0
@@ -69,6 +70,7 @@ def part1(grid: Data) -> Answer:
     return squares
 
 
+# Include tree-corner squares tilted at any angle.
 def part2(grid: Data) -> Answer:
     trees = [cell for cell in grid if cell.value]
     squares = 0

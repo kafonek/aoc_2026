@@ -1,4 +1,4 @@
-//! Day 3: count squares at any rotation with a tree at each corner.
+//! Day 3: find squares in a grid.
 //! https://adventofcode.com/2026/day/3
 
 use aoc_2026::grid::{Cell, Grid, Vector};
@@ -60,6 +60,7 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     Ok(Grid::new(data)?)
 }
 
+// Count tree-corner squares with horizontal and vertical sides.
 fn part1(grid: &Data) -> Answer {
     let trees: Vec<_> = grid.iter().filter(|cell| cell.value).collect();
     let mut squares = 0;
@@ -78,6 +79,7 @@ fn part1(grid: &Data) -> Answer {
     squares
 }
 
+// Include tree-corner squares tilted at any angle.
 fn part2(grid: &Data) -> Answer {
     let trees: Vec<_> = grid.iter().filter(|cell| cell.value).collect();
     let mut squares = 0;
