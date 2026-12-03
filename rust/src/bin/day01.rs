@@ -59,7 +59,8 @@ mod tests {
 
     #[test]
     fn part1_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"57
+        let input = b"\
+57
 57
 55
 57
@@ -89,7 +90,8 @@ mod tests {
 
     #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"57
+        let input = b"\
+57
 57
 55
 57

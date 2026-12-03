@@ -15,6 +15,7 @@ from typing import Generic, Iterator, TypeVar
 T = TypeVar("T")
 
 
+# A coordinate in the grid (a Cell holds a Point plus a value).
 @dataclass(frozen=True, slots=True)
 class Point:
     x: int
@@ -24,6 +25,8 @@ class Point:
         return Point(self.x + vector.dx, self.y + vector.dy)
 
 
+# A step from one point to another (dx, dy). Shift a Point by it to find a
+# new Point, or rotate it by 90 degrees to turn and face a new direction.
 @dataclass(frozen=True, slots=True)
 class Vector:
     dx: int
@@ -47,16 +50,19 @@ class Vector:
         return Vector(self.dy, -self.dx)
 
 
+# One square of the grid: where it is (point) and what it holds (value).
 @dataclass(frozen=True, slots=True)
 class Cell(Generic[T]):
     point: Point
     value: T
 
 
+# Raised when building a Grid or rotating a Vector fails.
 class GridError(ValueError):
     pass
 
 
+# A rectangle of cells, stored row by row and looked up by Point.
 class Grid(Generic[T]):
     def __init__(self, values: list[list[T]]) -> None:
         if values and any(len(row) != len(values[0]) for row in values):

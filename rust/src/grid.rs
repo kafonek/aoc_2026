@@ -8,6 +8,7 @@
 //!
 //! Coordinates use x to the right and y downward.
 
+// A coordinate in the grid (a Cell holds a Point plus a value).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Point {
     pub x: i64,
@@ -23,6 +24,8 @@ impl Point {
     }
 }
 
+// A step from one point to another (dx, dy). Shift a Point by it to find a
+// new Point, or rotate it by 90 degrees to turn and face a new direction.
 #[derive(Debug, Clone, Copy)]
 pub struct Vector {
     pub dx: i64,
@@ -60,16 +63,19 @@ impl Vector {
     }
 }
 
+// One square of the grid: where it is (point) and what it holds (value).
 #[derive(Debug)]
 pub struct Cell<T> {
     pub point: Point,
     pub value: T,
 }
 
+// A rectangle of cells, stored row by row and looked up by Point.
 pub struct Grid<T> {
     rows: Vec<Vec<Cell<T>>>,
 }
 
+// The ways building a Grid or rotating a Vector can fail.
 #[derive(Debug)]
 pub enum GridError {
     UnequalRowWidths,

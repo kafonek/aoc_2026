@@ -53,55 +53,57 @@ else:
 
     class Day01Samples(unittest.TestCase):
         def test_part1_sample(self) -> None:
-            raw_bytes = b"""57
-    57
-    55
-    57
-    76
-    78
-    57
-    45
-    43
-    78
-    43
-    76
-    43
-    78
-    57
-    45
-    57
-    76
-    43
-    43
-    76
-    """
+            raw_bytes = b"""\
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+"""
             data = parse(raw_bytes)
             answer = part1(data)
             self.assertEqual(answer, 186276)
 
         def test_part2_sample(self) -> None:
-            raw_bytes = b"""57
-    57
-    55
-    57
-    76
-    78
-    57
-    45
-    43
-    78
-    43
-    76
-    43
-    78
-    57
-    45
-    57
-    76
-    43
-    43
-    76
-    """
+            raw_bytes = b"""\
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+"""
             data = parse(raw_bytes)
             answer = part2(data)
             self.assertEqual(answer, 193050)
