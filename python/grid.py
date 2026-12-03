@@ -85,35 +85,25 @@ class Grid(Generic[T]):
         if side.dx == 0 and side.dy == 0:
             raise GridError("A square must have a nonzero side")
 
-        # Work with coordinates first: most candidates extend outside the grid.
-        # Turning (dx, dy) clockwise gives (-dy, dx), since y increases downward.
-        second_x = start.x + side.dx
-        second_y = start.y + side.dy
-        third_x = second_x - side.dy
-        third_y = second_y + side.dx
-        fourth_x = start.x - side.dy
-        fourth_y = start.y + side.dx
-
-        height = len(self._rows)
-        width = len(self._rows[0]) if height else 0
-        if not (
-            0 <= start.x < width
-            and 0 <= start.y < height
-            and 0 <= second_x < width
-            and 0 <= second_y < height
-            and 0 <= third_x < width
-            and 0 <= third_y < height
-            and 0 <= fourth_x < width
-            and 0 <= fourth_y < height
-        ):
+        first_cell = self.get(start)
+        if first_cell is None:
             return None
 
-        # The cells already contain Points; no temporary corner objects are needed.
-        return SquareSnapshot(
-            (
-                self._rows[start.y][start.x],
-                self._rows[second_y][second_x],
-                self._rows[third_y][third_x],
-                self._rows[fourth_y][fourth_x],
-            )
-        )
+        second = start.shifted_by(side)
+        second_cell = self.get(second)
+        if second_cell is None:
+            return None
+
+        # Turn the first side clockwise to locate the remaining corners.
+        turned_side = side.rotate(90)
+        third = second.shifted_by(turned_side)
+        third_cell = self.get(third)
+        if third_cell is None:
+            return None
+
+        fourth = start.shifted_by(turned_side)
+        fourth_cell = self.get(fourth)
+        if fourth_cell is None:
+            return None
+
+        return SquareSnapshot((first_cell, second_cell, third_cell, fourth_cell))
