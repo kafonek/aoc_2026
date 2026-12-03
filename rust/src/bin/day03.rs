@@ -1,13 +1,14 @@
 //! Day 3: count squares at any rotation with a tree at each corner.
 //! https://adventofcode.com/2026/day/3
 
+use aoc_2026::grid::{Grid, Vector};
 use std::error::Error;
 
 // Each day's problem has three general steps:
 // read(path) -> bytes
 // parse(bytes) -> Data type
 // solve(Data type) -> Answer type
-type Data = Vec<Vec<bool>>;
+type Data = Grid<bool>;
 type Answer = u128;
 
 // Turn file bytes into rows of tree locations: true for a tree, false for ground.
@@ -25,68 +26,43 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
         }
         data.push(row);
     }
-    if let Some(first_row) = data.first()
-        && data.iter().any(|row| row.len() != first_row.len())
-    {
-        return Err("Map rows must have the same width".into());
-    }
-    Ok(data)
+    Ok(Grid::new(data)?)
 }
 
-fn part1(trees: &Data) -> Answer {
-    let height = trees.len();
+fn part1(grid: &Data) -> Answer {
+    let trees: Vec<_> = grid.iter().filter(|cell| cell.value).collect();
     let mut squares = 0;
-    for (top, row) in trees.iter().enumerate() {
-        for (left, &has_tree) in row.iter().enumerate() {
-            if !has_tree {
-                continue;
+    for (index, start) in trees.iter().enumerate() {
+        for neighbor in &trees[index + 1..] {
+            // Later trees on this row are to the right; stop when the row ends.
+            if neighbor.point.y != start.point.y {
+                break;
             }
-            // Each square has one top-left corner; only try sizes that fit the map.
-            let largest_side = (height - top - 1).min(row.len() - left - 1);
-            for side in 1..=largest_side {
-                let bottom = top + side;
-                let right = left + side;
-                // The inside and edges can contain anything: only corners matter.
-                if trees[top][right] && trees[bottom][left] && trees[bottom][right] {
-                    squares += 1;
-                }
+            let side = Vector::between(start.point, neighbor.point);
+            if let Ok(square) = grid.snapshot_square(start.point, side)
+                && square.is_all_true()
+            {
+                squares += 1;
             }
         }
     }
     squares
 }
 
-fn part2(trees: &Data) -> Answer {
-    let mut tree_positions = Vec::new();
-    for (row, cells) in trees.iter().enumerate() {
-        for (column, &has_tree) in cells.iter().enumerate() {
-            if has_tree {
-                tree_positions.push((row, column));
-            }
-        }
-    }
-
+fn part2(grid: &Data) -> Answer {
+    let trees: Vec<_> = grid.iter().filter(|cell| cell.value).collect();
     let mut squares = 0;
-    for &(top_row, top_column) in &tree_positions {
-        for &(right_row, right_column) in &tree_positions {
-            // Start at the topmost corner (top-left for a horizontal top edge).
-            // Its clockwise neighbor must be to the right, and no higher.
-            if right_column <= top_column || right_row < top_row {
+    for (index, start) in trees.iter().enumerate() {
+        for neighbor in &trees[index + 1..] {
+            // Later trees are on this row or below. Only keep those to the right.
+            // Building clockwise from these sides counts each square once.
+            if neighbor.point.x <= start.point.x {
                 continue;
             }
-            let across = right_column - top_column;
-            let down = right_row - top_row;
-
-            // A quarter-turn changes "across right, down" to "down left, across down".
-            // Apply that move to both ends of the first side to get the other corners.
-            if down > top_column || right_row + across >= trees.len() {
-                continue; // The square would extend beyond the map.
-            }
-            let left_row = top_row + across;
-            let left_column = top_column - down;
-            let bottom_row = right_row + across;
-            let bottom_column = right_column - down;
-            if trees[left_row][left_column] && trees[bottom_row][bottom_column] {
+            let side = Vector::between(start.point, neighbor.point);
+            if let Ok(square) = grid.snapshot_square(start.point, side)
+                && square.is_all_true()
+            {
                 squares += 1;
             }
         }

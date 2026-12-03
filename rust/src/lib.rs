@@ -6,6 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub mod grid;
 mod telemetry;
 
 pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {

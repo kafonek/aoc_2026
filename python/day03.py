@@ -3,13 +3,14 @@
 
 from typing import TypeAlias
 
+from grid import Grid, OutOfGrid, Vector
 from lib import run
 
 # Each day's problem has three general steps:
 # read(path) -> bytes
 # parse(bytes) -> Data type
 # solve(Data type) -> Answer type
-Data: TypeAlias = list[list[bool]]
+Data: TypeAlias = Grid[bool]
 Answer: TypeAlias = int
 
 
@@ -24,55 +25,44 @@ def parse(raw_bytes: bytes) -> Data:
                 raise ValueError(f"Unexpected map character: {cell}")
             row.append(cell == "#")
         data.append(row)
-    if data and any(len(row) != len(data[0]) for row in data):
-        raise ValueError("Map rows must have the same width")
-    return data
+    return Grid(data)
 
 
-def part1(trees: Data) -> Answer:
-    height = len(trees)
+def part1(grid: Data) -> Answer:
+    trees = [cell for cell in grid if cell.value]
     squares = 0
-    for top, row in enumerate(trees):
-        for left, has_tree in enumerate(row):
-            if not has_tree:
+    for index, start in enumerate(trees):
+        for neighbor_index in range(index + 1, len(trees)):
+            neighbor = trees[neighbor_index]
+            # Later trees on this row are to the right; stop when the row ends.
+            if neighbor.point.y != start.point.y:
+                break
+            side = Vector.between(start.point, neighbor.point)
+            try:
+                square = grid.snapshot_square(start.point, side)
+            except OutOfGrid:
                 continue
-            # Each square has one top-left corner; only try sizes that fit the map.
-            largest_side = min(height - top - 1, len(row) - left - 1)
-            for side in range(1, largest_side + 1):
-                bottom = top + side
-                right = left + side
-                # The inside and edges can contain anything: only corners matter.
-                if trees[top][right] and trees[bottom][left] and trees[bottom][right]:
-                    squares += 1
+            if square.is_all_true():
+                squares += 1
     return squares
 
 
-def part2(trees: Data) -> Answer:
-    tree_positions = []
-    for row, cells in enumerate(trees):
-        for column, has_tree in enumerate(cells):
-            if has_tree:
-                tree_positions.append((row, column))
-
+def part2(grid: Data) -> Answer:
+    trees = [cell for cell in grid if cell.value]
     squares = 0
-    for top_row, top_column in tree_positions:
-        for right_row, right_column in tree_positions:
-            # Start at the topmost corner (top-left for a horizontal top edge).
-            # Its clockwise neighbor must be to the right, and no higher.
-            if right_column <= top_column or right_row < top_row:
+    for index, start in enumerate(trees):
+        for neighbor_index in range(index + 1, len(trees)):
+            neighbor = trees[neighbor_index]
+            # Later trees are on this row or below. Only keep those to the right.
+            # Building clockwise from these sides counts each square once.
+            if neighbor.point.x <= start.point.x:
                 continue
-            across = right_column - top_column
-            down = right_row - top_row
-
-            # A quarter-turn changes "across right, down" to "down left, across down".
-            # Apply that move to both ends of the first side to get the other corners.
-            if down > top_column or right_row + across >= len(trees):
-                continue  # The square would extend beyond the map.
-            left_row = top_row + across
-            left_column = top_column - down
-            bottom_row = right_row + across
-            bottom_column = right_column - down
-            if trees[left_row][left_column] and trees[bottom_row][bottom_column]:
+            side = Vector.between(start.point, neighbor.point)
+            try:
+                square = grid.snapshot_square(start.point, side)
+            except OutOfGrid:
+                continue
+            if square.is_all_true():
                 squares += 1
     return squares
 
