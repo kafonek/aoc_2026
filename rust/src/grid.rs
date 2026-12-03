@@ -66,8 +66,6 @@ pub struct Grid<T> {
 pub enum GridError {
     UnequalRowWidths,
     InvalidRotation,
-    ZeroLengthSide,
-    OutOfGrid,
 }
 
 impl std::fmt::Display for GridError {
@@ -75,8 +73,6 @@ impl std::fmt::Display for GridError {
         f.write_str(match self {
             Self::InvalidRotation => "Rotation must be a multiple of 90 degrees",
             Self::UnequalRowWidths => "Grid rows must have the same width",
-            Self::ZeroLengthSide => "A square must have a nonzero side",
-            Self::OutOfGrid => "A square corner is outside the grid",
         })
     }
 }
@@ -107,7 +103,7 @@ impl<T> Grid<T> {
         Ok(Self { rows })
     }
 
-    /// Visit cells row by row, left to right. Day 3 relies on this order.
+    /// Visit cells row by row, left to right.
     pub fn iter(&self) -> impl Iterator<Item = &Cell<T>> {
         self.rows.iter().flatten()
     }
@@ -118,36 +114,20 @@ impl<T> Grid<T> {
         self.rows.get(y)?.get(x)
     }
 
-    pub fn snapshot_square(
-        &self,
-        start: Point,
-        side: Vector,
-    ) -> Result<SquareSnapshot<'_, T>, GridError> {
-        if side.dx == 0 && side.dy == 0 {
-            return Err(GridError::ZeroLengthSide);
-        }
-        let turned_side = side.rotate(90)?;
-        let second = start.shifted_by(side);
-        let third = second.shifted_by(turned_side);
-        let fourth = start.shifted_by(turned_side);
-        Ok(SquareSnapshot {
-            cells: [
-                self.get(start).ok_or(GridError::OutOfGrid)?,
-                self.get(second).ok_or(GridError::OutOfGrid)?,
-                self.get(third).ok_or(GridError::OutOfGrid)?,
-                self.get(fourth).ok_or(GridError::OutOfGrid)?,
-            ],
-        })
+    /// Borrow a whole row, or return None when the row is outside the grid.
+    pub fn row(&self, y: i64) -> Option<&[Cell<T>]> {
+        let y = usize::try_from(y).ok()?;
+        self.rows.get(y).map(Vec::as_slice)
     }
-}
 
-/// Four original cells in clockwise order; no grid values are copied.
-pub struct SquareSnapshot<'a, T> {
-    pub cells: [&'a Cell<T>; 4],
-}
+    /// Visit a column top to bottom; an invalid column yields no cells.
+    pub fn column(&self, x: i64) -> impl Iterator<Item = &Cell<T>> {
+        let x = usize::try_from(x).ok();
+        self.rows.iter().filter_map(move |row| row.get(x?))
+    }
 
-impl SquareSnapshot<'_, bool> {
-    pub fn is_all_true(&self) -> bool {
-        self.cells.iter().all(|cell| cell.value)
+    /// Look up the destination, returning None when it is outside the grid.
+    pub fn offset(&self, start: Point, vector: Vector) -> Option<&Cell<T>> {
+        self.get(start.shifted_by(vector))
     }
 }

@@ -1,7 +1,7 @@
 //! Day 3: count squares at any rotation with a tree at each corner.
 //! https://adventofcode.com/2026/day/3
 
-use aoc_2026::grid::{Grid, Vector};
+use aoc_2026::grid::{Cell, Grid, Vector};
 use std::error::Error;
 
 // Each day's problem has three general steps:
@@ -10,6 +10,34 @@ use std::error::Error;
 // solve(Data type) -> Answer type
 type Data = Grid<bool>;
 type Answer = u128;
+
+struct SquareSnapshot<'a> {
+    cells: [&'a Cell<bool>; 4],
+}
+
+impl SquareSnapshot<'_> {
+    fn is_all_true(&self) -> bool {
+        self.cells.iter().all(|cell| cell.value)
+    }
+}
+
+/// Build clockwise from a cell in this grid; return None if the square cannot fit.
+fn snapshot_square<'a>(
+    grid: &'a Data,
+    start: &'a Cell<bool>,
+    side: Vector,
+) -> Option<SquareSnapshot<'a>> {
+    if side.dx == 0 && side.dy == 0 {
+        return None; // A zero-length side is not a square.
+    }
+    let second = grid.offset(start.point, side)?;
+    let turned_side = side.rotate(90).ok()?;
+    let third = grid.offset(second.point, turned_side)?;
+    let fourth = grid.offset(start.point, turned_side)?;
+    Some(SquareSnapshot {
+        cells: [start, second, third, fourth],
+    })
+}
 
 // Turn file bytes into rows of tree locations: true for a tree, false for ground.
 fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
@@ -39,7 +67,7 @@ fn part1(grid: &Data) -> Answer {
                 break;
             }
             let side = Vector::between(start.point, neighbor.point);
-            if let Ok(square) = grid.snapshot_square(start.point, side)
+            if let Some(square) = snapshot_square(grid, start, side)
                 && square.is_all_true()
             {
                 squares += 1;
@@ -60,7 +88,7 @@ fn part2(grid: &Data) -> Answer {
                 continue;
             }
             let side = Vector::between(start.point, neighbor.point);
-            if let Ok(square) = grid.snapshot_square(start.point, side)
+            if let Some(square) = snapshot_square(grid, start, side)
                 && square.is_all_true()
             {
                 squares += 1;

@@ -44,16 +44,6 @@ class Cell(Generic[T]):
     value: T
 
 
-@dataclass(frozen=True, slots=True)
-class SquareSnapshot(Generic[T]):
-    """Four original cells in clockwise order; no grid values are copied."""
-
-    cells: tuple[Cell[T], Cell[T], Cell[T], Cell[T]]
-
-    def is_all_true(self: "SquareSnapshot[bool]") -> bool:
-        return all(cell.value for cell in self.cells)
-
-
 class GridError(ValueError):
     pass
 
@@ -68,7 +58,7 @@ class Grid(Generic[T]):
         ]
 
     def __iter__(self) -> Iterator[Cell[T]]:
-        """Visit cells row by row, left to right. Day 3 relies on this order."""
+        """Visit cells row by row, left to right."""
         for row in self._rows:
             yield from row
 
@@ -80,30 +70,17 @@ class Grid(Generic[T]):
             return None
         return row[point.x]
 
-    def snapshot_square(self, start: Point, side: Vector) -> SquareSnapshot[T] | None:
-        """Borrow the four corners clockwise, or return None if they do not fit."""
-        if side.dx == 0 and side.dy == 0:
-            raise GridError("A square must have a nonzero side")
+    def row(self, y: int) -> Iterator[Cell[T]]:
+        """Iterate original cells left to right; an invalid row is empty."""
+        if 0 <= y < len(self._rows):
+            yield from self._rows[y]
 
-        first_cell = self.get(start)
-        if first_cell is None:
-            return None
+    def column(self, x: int) -> Iterator[Cell[T]]:
+        """Iterate original cells top to bottom; an invalid column is empty."""
+        for row in self._rows:
+            if 0 <= x < len(row):
+                yield row[x]
 
-        second = start.shifted_by(side)
-        second_cell = self.get(second)
-        if second_cell is None:
-            return None
-
-        # Turn the first side clockwise to locate the remaining corners.
-        turned_side = side.rotate(90)
-        third = second.shifted_by(turned_side)
-        third_cell = self.get(third)
-        if third_cell is None:
-            return None
-
-        fourth = start.shifted_by(turned_side)
-        fourth_cell = self.get(fourth)
-        if fourth_cell is None:
-            return None
-
-        return SquareSnapshot((first_cell, second_cell, third_cell, fourth_cell))
+    def offset(self, start: Point, vector: Vector) -> Cell[T] | None:
+        """Look up the destination, returning None when it is outside the grid."""
+        return self.get(start.shifted_by(vector))
