@@ -1,4 +1,4 @@
-//! Day 1: multiply the three most and least frequent container IDs.
+//! Day 1: count how often container IDs appear.
 //! https://adventofcode.com/2026/day/1
 
 use counter::Counter;
@@ -21,6 +21,7 @@ fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
     Ok(ids)
 }
 
+// Multiply the three most common IDs.
 fn part1(ids: &Data) -> Answer {
     // Count the IDs, then make (ID, count) pairs to sort by frequency.
     let counts: Counter<u32> = ids.iter().copied().collect();
@@ -34,6 +35,7 @@ fn part1(ids: &Data) -> Answer {
     product
 }
 
+// Multiply the three least common IDs.
 fn part2(ids: &Data) -> Answer {
     // Count the IDs, then make (ID, count) pairs to sort by frequency.
     let counts: Counter<u32> = ids.iter().copied().collect();

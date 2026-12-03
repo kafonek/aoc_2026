@@ -1,4 +1,4 @@
-"""Day 2: follow repeating colored waypoints and count the distance traveled."""
+"""Day 2: measure travel along repeating colored waypoints."""
 # https://adventofcode.com/2026/day/2
 
 from collections import Counter
@@ -49,6 +49,7 @@ def parse(raw_bytes: bytes) -> Data:
     return [COLORS_BY_LETTER[letter] for letter in text.strip()]
 
 
+# Follow the instructions in their original order and total the distance.
 def part1(program: Data) -> Answer:
     waypoints = cycle(Color)
     next(waypoints)  # The robot starts on the first red waypoint.
@@ -63,6 +64,7 @@ def part1(program: Data) -> Answer:
     return total_distance
 
 
+# Rearrange instructions by always choosing the furthest available next waypoint.
 def part2(program: Data) -> Answer:
     # Forget the original order: put the instructions in a bag, counted by color.
     # For example, "rybryb" gives us two reds, two yellows, and two blues.

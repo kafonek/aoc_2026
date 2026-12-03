@@ -1,4 +1,4 @@
-"""Day 1: multiply the three most and least frequent container IDs."""
+"""Day 1: count how often container IDs appear."""
 # https://adventofcode.com/2026/day/1
 
 from collections import Counter
@@ -20,6 +20,7 @@ def parse(raw_bytes: bytes) -> Data:
     return [int(token) for token in text.split()]
 
 
+# Multiply the three most common IDs.
 def part1(ids: Data) -> Answer:
     counts = Counter(ids)
     # Most frequent first; smaller ID first if counts tie.
@@ -30,6 +31,7 @@ def part1(ids: Data) -> Answer:
     return product
 
 
+# Multiply the three least common IDs.
 def part2(ids: Data) -> Answer:
     counts = Counter(ids)
     # Least frequent first; smaller ID first if counts tie.
