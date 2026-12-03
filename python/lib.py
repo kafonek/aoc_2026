@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Callable, TypeVar
 
-from telemetry import configure_tracing
+from tracing import configure_tracing
 
 Data = TypeVar("Data")
 

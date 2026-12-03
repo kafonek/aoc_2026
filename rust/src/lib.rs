@@ -7,7 +7,7 @@ use std::{
 };
 
 pub mod grid;
-mod telemetry;
+mod tracing;
 
 pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
     fs::read(path)
@@ -24,7 +24,7 @@ pub fn run<Data>(
     part1: fn(&Data) -> u128,
     part2: fn(&Data) -> u128,
 ) -> Result<(), Box<dyn Error>> {
-    let tracing = telemetry::configure()?;
+    let tracing = tracing::configure()?;
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join(input_path);

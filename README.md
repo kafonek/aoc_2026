@@ -35,7 +35,7 @@ data/
 python/
   day01.py               Parsing and solving functions
   lib.py                 Shared file reader and instrumented pipeline
-  telemetry.py           Custom timing-tree display for "just run"
+  tracing.py           Custom timing-tree display for "just run"
   pyproject.toml
   uv.lock
 rust/
@@ -44,7 +44,7 @@ rust/
   src/
     bin/day01.rs          Parsing and solving functions
     lib.rs                Shared file reader and instrumented pipeline
-    telemetry.rs          Custom timing-tree display for "just run"
+    tracing.rs          Custom timing-tree display for "just run"
 justfile                  Run and benchmark both languages
 ```
 
@@ -270,7 +270,7 @@ day for just; raw commands select their binary or script explicitly.
 `just bench` always forces it off.
 
 Rust uses `tracing`; Python uses OpenTelemetry. Output is local, with no collector
-or network export. The telemetry files handle configuration and presentation.
+or network export. The tracing files handle configuration and presentation.
 When disabled, Rust skips span creation and Python uses `nullcontext` without
 importing OpenTelemetry. Small helper-call costs remain. Tracing reports elapsed
 time, not per-span memory allocations.
