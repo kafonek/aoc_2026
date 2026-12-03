@@ -1,4 +1,12 @@
-//! Grid coordinates use x to the right and y downward.
+//! Model 2D grid data that needs to be traversed and examined.
+//!
+//! Named cells, points, and vectors make movement and bounds checks easier to read
+//! than repeated index arithmetic on a flat Vec or Vec<Vec<T>>. This small
+//! abstraction focuses on navigating cells; it does not need the table operations
+//! of pandas/Polars or the broader linear algebra tools of nalgebra.
+//! Puzzle-specific rules stay in the day files.
+//!
+//! Coordinates use x to the right and y downward.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Point {
