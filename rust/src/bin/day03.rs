@@ -11,40 +11,33 @@ use std::error::Error;
 type Data = Grid<bool>;
 type Answer = u128;
 
-struct SquareSnapshot<'a> {
-    // Keep the corners available for inspection, even though solving only counts matches.
-    #[allow(dead_code)]
-    cells: [&'a Cell<bool>; 4],
-}
-
-/// Return four tree corners clockwise from a cell in this grid, or None.
-fn find_tree_square<'a>(
-    grid: &'a Data,
-    start: &'a Cell<bool>,
-    side: Vector,
-) -> Option<SquareSnapshot<'a>> {
+/// Check all four tree corners clockwise from a cell in this grid.
+fn forms_tree_square(grid: &Data, start: &Cell<bool>, side: Vector) -> bool {
     if side.dx == 0 && side.dy == 0 {
-        return None; // A zero-length side is not a square.
+        return false; // A zero-length side is not a square.
     }
     if !start.value {
-        return None;
+        return false;
     }
-    let second = grid.offset(start.point, side)?;
+    let Some(second) = grid.offset(start.point, side) else {
+        return false;
+    };
     if !second.value {
-        return None;
+        return false;
     }
-    let turned_side = side.rotate(90).ok()?;
-    let third = grid.offset(second.point, turned_side)?;
+    let Ok(turned_side) = side.rotate(90) else {
+        return false;
+    };
+    let Some(third) = grid.offset(second.point, turned_side) else {
+        return false;
+    };
     if !third.value {
-        return None;
+        return false;
     }
-    let fourth = grid.offset(start.point, turned_side)?;
-    if !fourth.value {
-        return None;
-    }
-    Some(SquareSnapshot {
-        cells: [start, second, third, fourth],
-    })
+    let Some(fourth) = grid.offset(start.point, turned_side) else {
+        return false;
+    };
+    fourth.value
 }
 
 // Turn file bytes into rows of tree locations: true for a tree, false for ground.
@@ -75,7 +68,7 @@ fn part1(grid: &Data) -> Answer {
                 break;
             }
             let side = Vector::between(start.point, neighbor.point);
-            if find_tree_square(grid, start, side).is_some() {
+            if forms_tree_square(grid, start, side) {
                 squares += 1;
             }
         }
@@ -94,7 +87,7 @@ fn part2(grid: &Data) -> Answer {
                 continue;
             }
             let side = Vector::between(start.point, neighbor.point);
-            if find_tree_square(grid, start, side).is_some() {
+            if forms_tree_square(grid, start, side) {
                 squares += 1;
             }
         }

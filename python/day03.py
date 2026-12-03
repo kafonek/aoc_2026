@@ -1,7 +1,6 @@
 """Day 3: count squares at any rotation with a tree at each corner."""
 # https://adventofcode.com/2026/day/3
 
-from dataclasses import dataclass
 from typing import TypeAlias
 
 from grid import Cell, Grid, Vector
@@ -15,33 +14,26 @@ Data: TypeAlias = Grid[bool]
 Answer: TypeAlias = int
 
 
-@dataclass(frozen=True, slots=True)
-class SquareSnapshot:
-    cells: tuple[Cell[bool], Cell[bool], Cell[bool], Cell[bool]]
-
-
-def find_tree_square(
-    grid: Data, start: Cell[bool], side: Vector
-) -> SquareSnapshot | None:
-    """Return four tree corners clockwise from a cell in this grid, or None."""
+def forms_tree_square(grid: Data, start: Cell[bool], side: Vector) -> bool:
+    """Check all four tree corners clockwise from a cell in this grid."""
     if side.dx == 0 and side.dy == 0:
-        return None  # A zero-length side is not a square.
+        return False  # A zero-length side is not a square.
     if not start.value:
-        return None
+        return False
     second = grid.offset(start.point, side)
     if second is None or not second.value:
-        return None
+        return False
 
     turned_side = side.rotate(90)
     third = grid.offset(second.point, turned_side)
     if third is None or not third.value:
-        return None
+        return False
 
     fourth = grid.offset(start.point, turned_side)
     if fourth is None or not fourth.value:
-        return None
+        return False
 
-    return SquareSnapshot((start, second, third, fourth))
+    return True
 
 
 # Turn file bytes into rows of tree locations: True for a tree, False for ground.
@@ -68,7 +60,7 @@ def part1(grid: Data) -> Answer:
             if neighbor.point.y != start.point.y:
                 break
             side = Vector.between(start.point, neighbor.point)
-            if find_tree_square(grid, start, side) is not None:
+            if forms_tree_square(grid, start, side):
                 squares += 1
     return squares
 
@@ -84,7 +76,7 @@ def part2(grid: Data) -> Answer:
             if neighbor.point.x <= start.point.x:
                 continue
             side = Vector.between(start.point, neighbor.point)
-            if find_tree_square(grid, start, side) is not None:
+            if forms_tree_square(grid, start, side):
                 squares += 1
     return squares
 
