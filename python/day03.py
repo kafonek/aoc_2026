@@ -19,27 +19,26 @@ Answer: TypeAlias = int
 class SquareSnapshot:
     cells: tuple[Cell[bool], Cell[bool], Cell[bool], Cell[bool]]
 
-    def is_all_true(self) -> bool:
-        return all(cell.value for cell in self.cells)
 
-
-def snapshot_square(
+def find_tree_square(
     grid: Data, start: Cell[bool], side: Vector
 ) -> SquareSnapshot | None:
-    """Build clockwise from a cell in this grid; return None if the square cannot fit."""
+    """Return four tree corners clockwise from a cell in this grid, or None."""
     if side.dx == 0 and side.dy == 0:
         return None  # A zero-length side is not a square.
+    if not start.value:
+        return None
     second = grid.offset(start.point, side)
-    if second is None:
+    if second is None or not second.value:
         return None
 
     turned_side = side.rotate(90)
     third = grid.offset(second.point, turned_side)
-    if third is None:
+    if third is None or not third.value:
         return None
 
     fourth = grid.offset(start.point, turned_side)
-    if fourth is None:
+    if fourth is None or not fourth.value:
         return None
 
     return SquareSnapshot((start, second, third, fourth))
@@ -69,8 +68,7 @@ def part1(grid: Data) -> Answer:
             if neighbor.point.y != start.point.y:
                 break
             side = Vector.between(start.point, neighbor.point)
-            square = snapshot_square(grid, start, side)
-            if square is not None and square.is_all_true():
+            if find_tree_square(grid, start, side) is not None:
                 squares += 1
     return squares
 
@@ -86,8 +84,7 @@ def part2(grid: Data) -> Answer:
             if neighbor.point.x <= start.point.x:
                 continue
             side = Vector.between(start.point, neighbor.point)
-            square = snapshot_square(grid, start, side)
-            if square is not None and square.is_all_true():
+            if find_tree_square(grid, start, side) is not None:
                 squares += 1
     return squares
 

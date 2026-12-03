@@ -12,17 +12,13 @@ type Data = Grid<bool>;
 type Answer = u128;
 
 struct SquareSnapshot<'a> {
+    // Keep the corners available for inspection, even though solving only counts matches.
+    #[allow(dead_code)]
     cells: [&'a Cell<bool>; 4],
 }
 
-impl SquareSnapshot<'_> {
-    fn is_all_true(&self) -> bool {
-        self.cells.iter().all(|cell| cell.value)
-    }
-}
-
-/// Build clockwise from a cell in this grid; return None if the square cannot fit.
-fn snapshot_square<'a>(
+/// Return four tree corners clockwise from a cell in this grid, or None.
+fn find_tree_square<'a>(
     grid: &'a Data,
     start: &'a Cell<bool>,
     side: Vector,
@@ -30,10 +26,22 @@ fn snapshot_square<'a>(
     if side.dx == 0 && side.dy == 0 {
         return None; // A zero-length side is not a square.
     }
+    if !start.value {
+        return None;
+    }
     let second = grid.offset(start.point, side)?;
+    if !second.value {
+        return None;
+    }
     let turned_side = side.rotate(90).ok()?;
     let third = grid.offset(second.point, turned_side)?;
+    if !third.value {
+        return None;
+    }
     let fourth = grid.offset(start.point, turned_side)?;
+    if !fourth.value {
+        return None;
+    }
     Some(SquareSnapshot {
         cells: [start, second, third, fourth],
     })
@@ -67,9 +75,7 @@ fn part1(grid: &Data) -> Answer {
                 break;
             }
             let side = Vector::between(start.point, neighbor.point);
-            if let Some(square) = snapshot_square(grid, start, side)
-                && square.is_all_true()
-            {
+            if find_tree_square(grid, start, side).is_some() {
                 squares += 1;
             }
         }
@@ -88,9 +94,7 @@ fn part2(grid: &Data) -> Answer {
                 continue;
             }
             let side = Vector::between(start.point, neighbor.point);
-            if let Some(square) = snapshot_square(grid, start, side)
-                && square.is_all_true()
-            {
+            if find_tree_square(grid, start, side).is_some() {
                 squares += 1;
             }
         }
