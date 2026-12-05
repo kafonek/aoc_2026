@@ -9,8 +9,8 @@ use std::{
 pub mod grid;
 mod tracing;
 
-pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
-    fs::read(path)
+pub fn read_file(path: &Path) -> std::io::Result<String> {
+    fs::read_to_string(path)
 }
 
 /// Read once, parse once, and pass the same data to both parts.
@@ -20,7 +20,7 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
 #[allow(clippy::type_complexity)]
 pub fn run<Data>(
     input_path: &str,
-    parse: fn(&[u8]) -> Result<Data, Box<dyn Error>>,
+    parse: fn(&str) -> Result<Data, Box<dyn Error>>,
     part1: fn(&Data) -> u128,
     part2: fn(&Data) -> u128,
 ) -> Result<(), Box<dyn Error>> {
@@ -33,13 +33,13 @@ pub fn run<Data>(
     // We use nested blocks rather than flattening the code and calling drop(guard).
     let (answer1, answer2) = {
         let _run = tracing.span("run");
-        let bytes = {
+        let text = {
             let _read = tracing.span("read");
             read_file(&path)?
         };
         let data = {
             let _parse = tracing.span("parse");
-            parse(&bytes)?
+            parse(&text)?
         };
         let _solve = tracing.span("solve");
         let answer1 = {

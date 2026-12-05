@@ -7,16 +7,15 @@ from typing import TypeAlias
 from lib import run
 
 # Each day's problem has three general steps:
-# read(path) -> bytes
-# parse(bytes) -> Data type
+# read(path) -> text
+# parse(text) -> Data type
 # solve(Data type) -> Answer type
 Data: TypeAlias = list[int]
 Answer: TypeAlias = int
 
 
-# Turn file bytes into a list of integer IDs.
-def parse(raw_bytes: bytes) -> Data:
-    text = raw_bytes.decode("utf-8")
+# Turn file text into a list of integer IDs.
+def parse(text: str) -> Data:
     return [int(token) for token in text.split()]
 
 
@@ -53,7 +52,7 @@ else:
 
     class Day01Samples(unittest.TestCase):
         def test_part1_sample(self) -> None:
-            raw_bytes = b"""\
+            text = """\
 57
 57
 55
@@ -76,12 +75,12 @@ else:
 43
 76
 """
-            data = parse(raw_bytes)
+            data = parse(text)
             answer = part1(data)
             self.assertEqual(answer, 186276)
 
         def test_part2_sample(self) -> None:
-            raw_bytes = b"""\
+            text = """\
 57
 57
 55
@@ -104,6 +103,6 @@ else:
 43
 76
 """
-            data = parse(raw_bytes)
+            data = parse(text)
             answer = part2(data)
             self.assertEqual(answer, 193050)

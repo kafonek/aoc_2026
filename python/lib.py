@@ -8,14 +8,14 @@ from tracing import configure_tracing
 Data = TypeVar("Data")
 
 
-def read_file(path: Path) -> bytes:
-    return path.read_bytes()
+def read_file(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
 
 
 # Print both answers; with tracing enabled, time reading, parsing, and solving separately.
 def run(
     input_path: str,
-    parse: Callable[[bytes], Data],
+    parse: Callable[[str], Data],
     part1: Callable[[Data], int],
     part2: Callable[[Data], int],
 ) -> None:
@@ -24,9 +24,9 @@ def run(
 
     with span("run"):
         with span("read"):
-            raw_bytes = read_file(path)
+            text = read_file(path)
         with span("parse"):
-            data = parse(raw_bytes)
+            data = parse(text)
         with span("solve"):
             with span("part1"):
                 answer1 = part1(data)

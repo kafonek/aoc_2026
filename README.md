@@ -56,8 +56,8 @@ Advent of Code solutions generally involve reading an input file, parsing it
 into useful data structures, and solving two related problems. These steps
 are separated into functions:
 
-- `read_file`: file path → bytes, provided by each language's library.
-- `parse`: bytes → structured data, defined for each day.
+- `read_file`: file path → text, provided by each language's library.
+- `parse`: text → structured data, defined for each day.
 - `part1` and `part2`: structured data → answers, defined for each day.
 
 The `run` functions in `lib.rs` and `lib.py` connect these steps, read and parse
@@ -184,8 +184,8 @@ use std::{error::Error, path::Path};
 fn main() -> Result<(), Box<dyn Error>> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../data/day01.txt");
-    let bytes = aoc_2026::read_file(&path)?;
-    let data = parse(&bytes)?;
+    let text = aoc_2026::read_file(&path)?;
+    let data = parse(&text)?;
     println!("{}", part1(&data));
     Ok(())
 }

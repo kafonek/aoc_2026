@@ -5,15 +5,14 @@ use counter::Counter;
 use std::{cmp::Reverse, error::Error};
 
 // Each day's problem has three general steps:
-// read(path) -> bytes
-// parse(bytes) -> Data type
+// read(path) -> text
+// parse(text) -> Data type
 // solve(Data type) -> Answer type
 type Data = Vec<u32>;
 type Answer = u128;
 
-// Turn file bytes into a vector of integer IDs.
-fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
-    let text = std::str::from_utf8(bytes)?;
+// Turn file text into a vector of integer IDs.
+fn parse(text: &str) -> Result<Data, Box<dyn Error>> {
     let ids = text
         .split_whitespace()
         .map(str::parse)
@@ -59,7 +58,7 @@ mod tests {
 
     #[test]
     fn part1_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"\
+        let input = "\
 57
 57
 55
@@ -90,7 +89,7 @@ mod tests {
 
     #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"\
+        let input = "\
 57
 57
 55

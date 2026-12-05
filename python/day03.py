@@ -7,8 +7,8 @@ from grid import Cell, Grid, Vector
 from lib import run
 
 # Each day's problem has three general steps:
-# read(path) -> bytes
-# parse(bytes) -> Data type
+# read(path) -> text
+# parse(text) -> Data type
 # solve(Data type) -> Answer type
 Data: TypeAlias = Grid[bool]
 Answer: TypeAlias = int
@@ -40,9 +40,8 @@ def forms_tree_square(grid: Data, start: Cell[bool], side: Vector) -> bool:
     return True
 
 
-# Turn file bytes into a grid: True for # (tree), False for . (ground).
-def parse(raw_bytes: bytes) -> Data:
-    text = raw_bytes.decode("utf-8")
+# Turn file text into a grid: True for # (tree), False for . (ground).
+def parse(text: str) -> Data:
     data = []
     for line in text.splitlines():
         row = []
@@ -98,20 +97,20 @@ else:
 
     class Day03Samples(unittest.TestCase):
         def test_part1_sample(self) -> None:
-            raw_bytes = b"""\
+            text = """\
 #####
 #####
 #####
 #####
 #####"""
-            data = parse(raw_bytes)
+            data = parse(text)
             answer = part1(data)
             self.assertEqual(answer, 30)
 
         def test_part1_additional_examples(self) -> None:
             examples = [
                 (
-                    b"""\
+                    """\
 #...#
 .....
 .....
@@ -120,7 +119,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 .#..#
 .....
 .....
@@ -129,7 +128,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 .....
 .....
 .##..
@@ -138,7 +137,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 #.###
 .##.#
 ##.##
@@ -147,7 +146,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 #..#
 .##.
 .##.
@@ -155,7 +154,7 @@ else:
                     2,
                 ),
                 (
-                    b"""\
+                    """\
 #...#
 .....
 ..#.#
@@ -164,7 +163,7 @@ else:
                     2,
                 ),
                 (
-                    b"""\
+                    """\
 #...#..
 .......
 ..#...#
@@ -175,7 +174,7 @@ else:
                     2,
                 ),
                 (
-                    b"""\
+                    """\
 .##..
 .##.#
 .....
@@ -184,7 +183,7 @@ else:
                     2,
                 ),
                 (
-                    b"""\
+                    """\
 #.#.#
 .....
 #.#.#
@@ -193,14 +192,14 @@ else:
                     5,
                 ),
             ]
-            for raw_bytes, expected in examples:
-                with self.subTest(map=raw_bytes.decode("utf-8")):
-                    data = parse(raw_bytes)
+            for text, expected in examples:
+                with self.subTest(map=text):
+                    data = parse(text)
                     answer = part1(data)
                     self.assertEqual(answer, expected)
 
         def test_part2_sample(self) -> None:
-            raw_bytes = b"""\
+            text = """\
 #######
 #######
 #######
@@ -208,14 +207,14 @@ else:
 #######
 #######
 #######"""
-            data = parse(raw_bytes)
+            data = parse(text)
             answer = part2(data)
             self.assertEqual(answer, 196)
 
         def test_part2_additional_examples(self) -> None:
             examples = [
                 (
-                    b"""\
+                    """\
 #...#
 .....
 .....
@@ -224,7 +223,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 #.###
 .##.#
 ##.##
@@ -233,7 +232,7 @@ else:
                     5,
                 ),
                 (
-                    b"""\
+                    """\
 .#...
 ....#
 .....
@@ -242,7 +241,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 ..#..
 .....
 #...#
@@ -251,7 +250,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 ....#..
 .......
 #......
@@ -262,7 +261,7 @@ else:
                     1,
                 ),
                 (
-                    b"""\
+                    """\
 #..#..#
 .......
 .......
@@ -273,7 +272,7 @@ else:
                     6,
                 ),
                 (
-                    b"""\
+                    """\
 ..#....
 ....#..
 .#....#
@@ -284,8 +283,8 @@ else:
                     6,
                 ),
             ]
-            for raw_bytes, expected in examples:
-                with self.subTest(map=raw_bytes.decode("utf-8")):
-                    data = parse(raw_bytes)
+            for text, expected in examples:
+                with self.subTest(map=text):
+                    data = parse(text)
                     answer = part2(data)
                     self.assertEqual(answer, expected)

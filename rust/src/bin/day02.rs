@@ -6,8 +6,8 @@ use std::error::Error;
 use strum::{EnumCount, EnumIter, EnumString, IntoEnumIterator};
 
 // Each day's problem has three general steps:
-// read(path) -> bytes
-// parse(bytes) -> Data type
+// read(path) -> text
+// parse(text) -> Data type
 // solve(Data type) -> Answer type
 type Data = Vec<Color>;
 type Answer = u128;
@@ -39,9 +39,8 @@ fn forward_distance(source: Color, destination: Color) -> usize {
     }
 }
 
-// Turn file bytes into the sequence of colors the robot should visit.
-fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
-    let text = std::str::from_utf8(bytes)?;
+// Turn file text into the sequence of colors the robot should visit.
+fn parse(text: &str) -> Result<Data, Box<dyn Error>> {
     let mut data = Vec::new();
     for letter in text.trim().chars() {
         data.push(letter.to_string().parse::<Color>()?);
@@ -106,7 +105,7 @@ mod tests {
 
     #[test]
     fn part1_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"obbvb";
+        let input = "obbvb";
         let data = parse(input)?;
         let answer = part1(&data);
         assert_eq!(answer, 16);
@@ -116,7 +115,7 @@ mod tests {
     #[test]
     fn part1_additional_examples() {
         for (program, expected) in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)] {
-            let data = parse(program.as_bytes()).unwrap();
+            let data = parse(program).unwrap();
             let answer = part1(&data);
             assert_eq!(answer, expected, "program: {program}");
         }
@@ -124,7 +123,7 @@ mod tests {
 
     #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"rybryb";
+        let input = "rybryb";
         let data = parse(input)?;
         let answer = part2(&data);
         assert_eq!(answer, 32);
@@ -138,7 +137,7 @@ mod tests {
             ("groovyyoyo", 55),
             ("roygbvroygbvroygbv", 103),
         ] {
-            let data = parse(program.as_bytes()).unwrap();
+            let data = parse(program).unwrap();
             let answer = part2(&data);
             assert_eq!(answer, expected, "program: {program}");
         }

@@ -5,8 +5,8 @@ use aoc_2026::grid::{Cell, Grid, Vector};
 use std::error::Error;
 
 // Each day's problem has three general steps:
-// read(path) -> bytes
-// parse(bytes) -> Data type
+// read(path) -> text
+// parse(text) -> Data type
 // solve(Data type) -> Answer type
 type Data = Grid<bool>;
 type Answer = u128;
@@ -42,9 +42,8 @@ fn forms_tree_square(grid: &Data, start: &Cell<bool>, side: Vector) -> bool {
     fourth.value
 }
 
-// Turn file bytes into a grid: true for # (tree), false for . (ground).
-fn parse(bytes: &[u8]) -> Result<Data, Box<dyn Error>> {
-    let text = std::str::from_utf8(bytes)?;
+// Turn file text into a grid: true for # (tree), false for . (ground).
+fn parse(text: &str) -> Result<Data, Box<dyn Error>> {
     let mut data = Vec::new();
     for line in text.lines() {
         let mut row = Vec::new();
@@ -109,7 +108,7 @@ mod tests {
 
     #[test]
     fn part1_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"\
+        let input = "\
 #####
 #####
 #####
@@ -208,7 +207,7 @@ mod tests {
             ),
         ];
         for (map, expected) in examples {
-            let data = parse(map.as_bytes())?;
+            let data = parse(map)?;
             let answer = part1(&data);
             assert_eq!(answer, expected, "map:\n{map}");
         }
@@ -217,7 +216,7 @@ mod tests {
 
     #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
-        let input = b"\
+        let input = "\
 #######
 #######
 #######
@@ -305,7 +304,7 @@ mod tests {
             ),
         ];
         for (map, expected) in examples {
-            let data = parse(map.as_bytes())?;
+            let data = parse(map)?;
             let answer = part2(&data);
             assert_eq!(answer, expected, "map:\n{map}");
         }

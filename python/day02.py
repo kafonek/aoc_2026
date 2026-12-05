@@ -9,8 +9,8 @@ from typing import TypeAlias
 from lib import run
 
 # Each day's problem has three general steps:
-# read(path) -> bytes
-# parse(bytes) -> Data type
+# read(path) -> text
+# parse(text) -> Data type
 # solve(Data type) -> Answer type
 Data: TypeAlias = list["Color"]
 Answer: TypeAlias = int
@@ -43,9 +43,8 @@ COLORS_BY_LETTER = {
 }
 
 
-# Turn file bytes into the sequence of colors the robot should visit.
-def parse(raw_bytes: bytes) -> Data:
-    text = raw_bytes.decode("utf-8")
+# Turn file text into the sequence of colors the robot should visit.
+def parse(text: str) -> Data:
     return [COLORS_BY_LETTER[letter] for letter in text.strip()]
 
 
@@ -105,21 +104,21 @@ else:
 
     class Day02Samples(unittest.TestCase):
         def test_part1_sample(self) -> None:
-            raw_bytes = b"obbvb"
-            data = parse(raw_bytes)
+            text = "obbvb"
+            data = parse(text)
             answer = part1(data)
             self.assertEqual(answer, 16)
 
         def test_part1_additional_examples(self) -> None:
             for program, expected in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)]:
                 with self.subTest(program=program):
-                    data = parse(program.encode("utf-8"))
+                    data = parse(program)
                     answer = part1(data)
                     self.assertEqual(answer, expected)
 
         def test_part2_sample(self) -> None:
-            raw_bytes = b"rybryb"
-            data = parse(raw_bytes)
+            text = "rybryb"
+            data = parse(text)
             answer = part2(data)
             self.assertEqual(answer, 32)
 
@@ -131,6 +130,6 @@ else:
             ]
             for program, expected in examples:
                 with self.subTest(program=program):
-                    data = parse(program.encode("utf-8"))
+                    data = parse(program)
                     answer = part2(data)
                     self.assertEqual(answer, expected)

@@ -20,8 +20,8 @@ class Color(Enum):
 Barcode: TypeAlias = list[Color | None]
 
 # Each day's problem has three general steps:
-# read(path) -> bytes
-# parse(bytes) -> Data type
+# read(path) -> text
+# parse(text) -> Data type
 # solve(Data type) -> Answer type
 Data: TypeAlias = list[Barcode]
 Answer: TypeAlias = int
@@ -56,9 +56,8 @@ def fewest_instructions(barcode: Barcode) -> int:
     return len(barcode)
 
 
-# Turn file bytes into barcodes: one per line, one color or ? per letter.
-def parse(raw_bytes: bytes) -> Data:
-    text = raw_bytes.decode("utf-8")
+# Turn file text into barcodes: one per line, one color or ? per letter.
+def parse(text: str) -> Data:
     data: Data = []
     for line in text.splitlines():
         barcode: Barcode = []
@@ -99,14 +98,14 @@ else:
 
     class Day04Samples(unittest.TestCase):
         def test_part1_sample(self) -> None:
-            raw_bytes = b"""\
+            text = """\
 rgbrgbrgbr
 ?rv
 o??v???y
 ??bg?v??
 ??b?????
 ???"""
-            data = parse(raw_bytes)
+            data = parse(text)
             answer = part1(data)
             self.assertEqual(answer, 16)
 
@@ -120,12 +119,12 @@ o??v???y
                 ("???", 1),
             ]:
                 with self.subTest(barcode=barcode):
-                    data = parse(barcode.encode("utf-8"))
+                    data = parse(barcode)
                     answer = part1(data)
                     self.assertEqual(answer, expected)
 
         def test_part2_sample(self) -> None:
-            raw_bytes = b"""\
+            text = """\
 rro??
 ?g
 ?g???
@@ -140,6 +139,6 @@ b?g??
 ??
 ?????
 ?r??v?r"""
-            data = parse(raw_bytes)
+            data = parse(text)
             answer = part2(data)
             self.assertEqual(answer, 16)
