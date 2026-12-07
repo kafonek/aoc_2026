@@ -6,6 +6,8 @@ from typing import Callable, TypeVar
 from tracing import configure_tracing
 
 Data = TypeVar("Data")
+# Whatever both parts return: a number on most days, text when the answer is not a number.
+Answer = TypeVar("Answer", int, str)
 
 
 def read_file(path: Path) -> str:
@@ -16,8 +18,8 @@ def read_file(path: Path) -> str:
 def run(
     input_path: str,
     parse: Callable[[str], Data],
-    part1: Callable[[Data], int],
-    part2: Callable[[Data], int],
+    part1: Callable[[Data], Answer],
+    part2: Callable[[Data], Answer],
 ) -> None:
     span = configure_tracing()
     path = Path(__file__).resolve().parents[1] / input_path

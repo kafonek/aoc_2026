@@ -2,6 +2,7 @@
 
 use std::{
     error::Error,
+    fmt::Display,
     fs,
     path::{Path, PathBuf},
 };
@@ -16,13 +17,15 @@ pub fn read_file(path: &Path) -> std::io::Result<String> {
 /// Read once, parse once, and pass the same data to both parts.
 /// Print both answers; with tracing enabled, time reading, parsing, and solving separately.
 /// Data is the type returned by the day's parser and borrowed by both parts.
+/// Answer is whatever both parts return; it only needs to be printable (Display),
+/// so most days use a number and a day with a text answer can use String.
 // Keep the parser signature visible here so the full data flow is easy to read.
 #[allow(clippy::type_complexity)]
-pub fn run<Data>(
+pub fn run<Data, Answer: Display>(
     input_path: &str,
     parse: fn(&str) -> Result<Data, Box<dyn Error>>,
-    part1: fn(&Data) -> u128,
-    part2: fn(&Data) -> u128,
+    part1: fn(&Data) -> Answer,
+    part2: fn(&Data) -> Answer,
 ) -> Result<(), Box<dyn Error>> {
     let tracing = tracing::configure()?;
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
