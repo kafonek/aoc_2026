@@ -1,5 +1,10 @@
 """Day 3: find squares in a grid."""
 # https://adventofcode.com/2026/day/3
+#
+# At heart this is a geometry problem on a set of points. Rather than testing
+# every group of four points, pick two as one side of a square and work out
+# where the other two corners would have to be (turn the side 90 degrees),
+# then check whether those positions hold trees.
 
 from typing import TypeAlias
 

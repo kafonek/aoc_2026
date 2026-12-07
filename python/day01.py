@@ -1,5 +1,8 @@
 """Day 1: count how often container IDs appear."""
 # https://adventofcode.com/2026/day/1
+#
+# The core challenge of this problem is aggregation: group equal items, count
+# each group, then rank the groups by count to pick the top or bottom few.
 
 from collections import Counter
 from typing import TypeAlias

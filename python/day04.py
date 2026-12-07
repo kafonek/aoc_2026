@@ -1,5 +1,11 @@
 """Day 4: find the shortest repeating instructions that reprint damaged barcodes."""
 # https://adventofcode.com/2026/day/4
+#
+# This problem is about finding the smallest repeating pattern (the period) of
+# a string, with the twist that some letters are unknown. Strings with holes
+# like that are called partial words; a length works when every known letter
+# agrees with the known letters one, two, three... repeats further along.
+# https://en.wikipedia.org/wiki/Partial_word
 
 from enum import Enum
 from typing import TypeAlias

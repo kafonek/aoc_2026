@@ -1,5 +1,10 @@
 //! Day 2: measure travel along repeating colored waypoints.
 //! https://adventofcode.com/2026/day/2
+//!
+//! Part 1 is a simulation on a cycle: follow the instructions one at a time on
+//! a track whose positions wrap around. Part 2 turns into a greedy algorithm,
+//! where the answer is built by always taking the best available next step.
+//! https://en.wikipedia.org/wiki/Greedy_algorithm
 
 use counter::Counter;
 use std::error::Error;

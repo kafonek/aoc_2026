@@ -1,5 +1,11 @@
 """Day 5: find every number a fancy microwave can display in a few button presses."""
 # https://adventofcode.com/2026/day/5
+#
+# Think of this one as exploring a map of states: every screen value is a
+# place, and every button is a road to another value. Breadth-first search
+# visits everything one press away, then two, and so on. Part 1 stops after
+# three rounds; part 2 keeps going until nothing new turns up.
+# https://en.wikipedia.org/wiki/Breadth-first_search
 
 from dataclasses import dataclass
 from typing import TypeAlias
