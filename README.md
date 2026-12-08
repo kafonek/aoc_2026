@@ -30,11 +30,9 @@ Bash; use WSL on Windows.
 
 ```text
 data/
-  day01.txt                        Real puzzle input
-  day02.txt                        Real puzzle input
-  day03.txt                        Real puzzle input
+  day01.txt, day02.txt, ...        Real puzzle input, one file per day
 python/
-  day01.py, day02.py, day03.py     Parsing, solving, and sample tests
+  day01.py, day02.py, ...          Parsing, solving, and sample tests
   grid.py                          Shared grid and coordinate primitives
   lib.py                           Shared file reader and instrumented pipeline
   tracing.py                       Custom timing-tree display for "just run"
@@ -45,7 +43,7 @@ rust/
   Cargo.lock
   src/
     bin/
-      day01.rs, day02.rs, day03.rs Parsing, solving, and sample tests
+      day01.rs, day02.rs, ...      Parsing, solving, and sample tests
     grid.rs                        Shared grid and coordinate primitives
     lib.rs                         Shared file reader and instrumented pipeline
     tracing.rs                     Custom timing-tree display for "just run"
@@ -157,11 +155,14 @@ Neither recipe automatically checks that the answers match.
 Each day's development process roughly breaks down into these steps:
 
 1. Read the problem and download the real puzzle input to `data/<day>.txt`.
-2. Create `python/<day>.py` and `rust/src/bin/<day>.rs`.
+2. Start in Rust: create `rust/src/bin/<day>.rs`.
 3. Define the `Data` and `Answer` types, add empty parsing and solving functions,
-   and write a test with the sample input and answer from the problem.
+   and write a test with the sample input and answer from the problem. Run it
+   and watch it fail.
 4. Implement parsing and solving until the sample test passes.
 5. Run the code against the real input and submit the answer on the puzzle page.
+6. Once the answer is accepted, write `python/<day>.py` the same way, using the
+   same algorithm and the same sample tests.
 
 During development, run commands from the language's directory: `rust/` or
 `python/`. For example, Day 1's sample tests run with:

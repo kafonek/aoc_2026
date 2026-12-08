@@ -6,6 +6,10 @@
 # visits everything one press away, then two, and so on. Part 1 stops after
 # three rounds; part 2 keeps going until nothing new turns up.
 # https://en.wikipedia.org/wiki/Breadth-first_search
+#
+# Cost: each value is pressed onward only once, so the work is the number of
+# reachable values times the number of buttons. Part 2's four-digit screen
+# caps that at 10,000 values.
 
 from dataclasses import dataclass
 from typing import TypeAlias

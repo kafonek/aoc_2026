@@ -6,7 +6,11 @@
 //! measures how many wires apart two lights are, and those distances are enough
 //! to find the middle (the one light equally far from all four corners) and,
 //! in part 2, to work out every light's coordinates.
+//! https://en.wikipedia.org/wiki/Breadth-first_search
 //! https://en.wikipedia.org/wiki/Graph_center
+//!
+//! Cost: one search visits every light and wire once. Part 1 runs four searches
+//! (one per corner) and part 2 runs two, so the work grows in step with the grid.
 
 use aoc_2026::grid::{Point, Vector};
 use std::{
@@ -229,9 +233,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn part1_sample() -> Result<(), Box<dyn Error>> {
-        let input = "\
+    const SAMPLE: &str = "\
 7-8
 6-9,8
 1-4,6
@@ -239,7 +241,10 @@ mod tests {
 9-2,4
 3-1
 8-3";
-        let data = parse(input)?;
+
+    #[test]
+    fn part1_sample() -> Result<(), Box<dyn Error>> {
+        let data = parse(SAMPLE)?;
         let answer = part1(&data);
         assert_eq!(answer, "6");
         Ok(())
@@ -247,15 +252,7 @@ mod tests {
 
     #[test]
     fn part2_sample() -> Result<(), Box<dyn Error>> {
-        let input = "\
-7-8
-6-9,8
-1-4,6
-5-7,6,2
-9-2,4
-3-1
-8-3";
-        let data = parse(input)?;
+        let data = parse(SAMPLE)?;
         let anchors = [
             (1, Point { x: 11, y: 20 }),
             (2, Point { x: 10, y: 22 }),

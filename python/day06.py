@@ -6,7 +6,11 @@
 # measures how many wires apart two lights are, and those distances are enough
 # to find the middle (the one light equally far from all four corners) and,
 # in part 2, to work out every light's coordinates.
+# https://en.wikipedia.org/wiki/Breadth-first_search
 # https://en.wikipedia.org/wiki/Graph_center
+#
+# Cost: one search visits every light and wire once. Part 1 runs four searches
+# (one per corner) and part 2 runs two, so the work grows in step with the grid.
 
 from collections import deque
 from typing import TypeAlias
@@ -215,9 +219,7 @@ if __name__ == "__main__":
 else:
     import unittest
 
-    class Day06Samples(unittest.TestCase):
-        def test_part1_sample(self) -> None:
-            text = """\
+    SAMPLE = """\
 7-8
 6-9,8
 1-4,6
@@ -225,20 +227,15 @@ else:
 9-2,4
 3-1
 8-3"""
-            data = parse(text)
+
+    class Day06Samples(unittest.TestCase):
+        def test_part1_sample(self) -> None:
+            data = parse(SAMPLE)
             answer = part1(data)
             self.assertEqual(answer, "6")
 
         def test_part2_sample(self) -> None:
-            text = """\
-7-8
-6-9,8
-1-4,6
-5-7,6,2
-9-2,4
-3-1
-8-3"""
-            data = parse(text)
+            data = parse(SAMPLE)
             anchors = [(1, Point(11, 20)), (2, Point(10, 22)), (3, Point(12, 20))]
             position = light_position(data, anchors, 7)
             self.assertEqual(position, Point(12, 22))

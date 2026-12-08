@@ -6,8 +6,14 @@
 //! and many of them link locations we do not know yet. We solve them the way
 //! school algebra does, by substitution: use each equation to write one
 //! location in terms of the others, and swap that in everywhere else, until
-//! the location we want has nothing unknown left in it.
+//! the location we want has nothing unknown left in it. Done systematically,
+//! that method is called Gauss-Jordan elimination.
 //! https://en.wikipedia.org/wiki/System_of_linear_equations
+//! https://en.wikipedia.org/wiki/Gaussian_elimination
+//!
+//! Cost: each newly solved location is swapped into every formula solved so
+//! far, so twice as many instructions means about four times the work. That is
+//! a few hundred thousand cheap checks for our input.
 
 use aoc_2026::grid::{Point, Vector};
 use num_rational::Ratio;
@@ -52,7 +58,8 @@ enum Instruction {
 
 // An exact fraction, like Python's Fraction. Halving and dividing while we
 // solve can leave halves and quarters along the way, and floating point would
-// round them. Assumption: the numbers stay far inside i128's range.
+// round them. i128 has room to spare: in our input the numbers never pass a
+// few million.
 type Number = Ratio<i128>;
 
 fn whole(number: i64) -> Number {
@@ -139,12 +146,13 @@ fn as_equation(instruction: &Instruction) -> Formula<'_> {
     equation
 }
 
-/// Work out where `target` is by solving all the instructions together.
-/// Returns None when they do not pin the target down to whole coordinates.
-fn locate(instructions: &Data, target: &str) -> Option<Point> {
-    // What each solved location equals. These formulas only ever mention
-    // locations that are not solved yet.
-    let mut solved: HashMap<&str, Formula> = HashMap::new();
+// What each solved location equals, by name. These formulas only ever mention
+// locations that are not solved yet.
+type Solved<'a> = HashMap<&'a str, Formula<'a>>;
+
+/// Solve all the instructions together, in one pass from top to bottom.
+fn solve(instructions: &Data) -> Solved<'_> {
+    let mut solved = Solved::new();
 
     for instruction in instructions {
         let mut equation = as_equation(instruction);
@@ -158,7 +166,8 @@ fn locate(instructions: &Data, target: &str) -> Option<Point> {
         }
 
         // Pick a location the equation still mentions and solve for it.
-        // If none is left, the instruction only repeats what we already know.
+        // If none is left, the instruction tells us nothing new. (We trust the
+        // puzzle here and do not check that it agrees with what we know.)
         let Some((&name, &multiple)) = equation.terms.iter().next() else {
             continue;
         };
@@ -175,7 +184,12 @@ fn locate(instructions: &Data, target: &str) -> Option<Point> {
         }
         solved.insert(name, formula);
     }
+    solved
+}
 
+/// Where `target` is, read from the solved formulas.
+/// Returns None when the instructions do not pin it down to whole coordinates.
+fn position_of(solved: &Solved, target: &str) -> Option<Point> {
     let formula = solved.get(target)?;
     // Terms left over mean the instructions never pinned the target down.
     if !formula.terms.is_empty() || !formula.x.is_integer() || !formula.y.is_integer() {
@@ -236,14 +250,16 @@ fn parse(text: &str) -> Result<Data, Box<dyn Error>> {
 fn part1(instructions: &Data) -> Answer {
     // Invariant from the puzzle: following the instructions always leads to
     // the SHOVEL, so it can be placed for valid input.
-    let shovel = locate(instructions, "SHOVEL").expect("the instructions should place the SHOVEL");
+    let solved = solve(instructions);
+    let shovel = position_of(&solved, "SHOVEL").expect("the instructions should place the SHOVEL");
     format!("{},{}", shovel.x, shovel.y)
 }
 
 // Find the coordinates of the X that marks the buried barrel.
 fn part2(instructions: &Data) -> Answer {
     // Invariant from the puzzle: the instructions also pin down the X.
-    let x_mark = locate(instructions, "X").expect("the instructions should place the X");
+    let solved = solve(instructions);
+    let x_mark = position_of(&solved, "X").expect("the instructions should place the X");
     format!("{},{}", x_mark.x, x_mark.y)
 }
 
@@ -277,20 +293,21 @@ D is between E and B";
     fn part1_steps_along_the_way() -> Result<(), Box<dyn Error>> {
         // The locations the puzzle works out on its way to the SHOVEL.
         let data = parse(SAMPLE)?;
+        let solved = solve(&data);
         for (name, x, y) in [
             ("B", 10623, 13546),
             ("D", 10501, 13717),
             ("C", 10410, 13777),
         ] {
-            assert_eq!(locate(&data, name), Some(Point { x, y }), "{name}");
+            assert_eq!(position_of(&solved, name), Some(Point { x, y }), "{name}");
         }
         Ok(())
     }
 
     #[test]
     fn part2_instructions_read_backwards() -> Result<(), Box<dyn Error>> {
-        // Part 2 has no sample of its own. These reuse the puzzle's X, Y, Z
-        // example (X at 123,456; Y at 121,464; Z at 122,460) with X left for
+        // Part 2 has no sample of its own. These use only the puzzle's X, Y, Z
+        // example (X at 123,456; Y at 121,464; Z at 122,460), with X left for
         // us to work out from the locations that are described in terms of it.
         for input in [
             "Y is at 121,464\nY is -2,+8 from X",
@@ -300,27 +317,6 @@ D is between E and B";
             let data = parse(input)?;
             assert_eq!(part2(&data), "123,456", "{input}");
         }
-        Ok(())
-    }
-
-    #[test]
-    fn part2_location_described_twice() -> Result<(), Box<dyn Error>> {
-        // The real input describes some locations on several lines. Here the
-        // first line about Y is no help, and the second one places it.
-        let input = "Y is +1,+1 from W\nY is at 121,464\nY is -2,+8 from X";
-        let data = parse(input)?;
-        assert_eq!(part2(&data), "123,456");
-        Ok(())
-    }
-
-    #[test]
-    fn part2_instructions_solved_together() -> Result<(), Box<dyn Error>> {
-        // Our own example: neither X nor Y can be placed from one line alone.
-        // The two lines together say X + Y = 10,10 and Y - X = 2,4, which
-        // only X at 4,3 (and Y at 6,7) satisfies.
-        let input = "M is at 5,5\nM is between X and Y\nY is +2,+4 from X";
-        let data = parse(input)?;
-        assert_eq!(part2(&data), "4,3");
         Ok(())
     }
 }

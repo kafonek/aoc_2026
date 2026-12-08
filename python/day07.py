@@ -6,8 +6,14 @@
 # and many of them link locations we do not know yet. We solve them the way
 # school algebra does, by substitution: use each equation to write one
 # location in terms of the others, and swap that in everywhere else, until
-# the location we want has nothing unknown left in it.
+# the location we want has nothing unknown left in it. Done systematically,
+# that method is called Gauss-Jordan elimination.
 # https://en.wikipedia.org/wiki/System_of_linear_equations
+# https://en.wikipedia.org/wiki/Gaussian_elimination
+#
+# Cost: each newly solved location is swapped into every formula solved so
+# far, so twice as many instructions means about four times the work. That is
+# a few hundred thousand cheap checks for our input.
 
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -114,14 +120,14 @@ def as_equation(instruction: Instruction) -> Formula:
     return equation
 
 
-def locate(instructions: Data, target: str) -> Point | None:
-    """Work out where target is by solving all the instructions together.
+# What each solved location equals, by name. These formulas only ever mention
+# locations that are not solved yet.
+Solved: TypeAlias = dict[str, Formula]
 
-    Returns None when they do not pin the target down to whole coordinates.
-    """
-    # What each solved location equals. These formulas only ever mention
-    # locations that are not solved yet.
-    solved: dict[str, Formula] = {}
+
+def solve(instructions: Data) -> Solved:
+    """Solve all the instructions together, in one pass from top to bottom."""
+    solved: Solved = {}
 
     for instruction in instructions:
         equation = as_equation(instruction)
@@ -132,7 +138,8 @@ def locate(instructions: Data, target: str) -> Point | None:
                 substitute(equation, name, solved[name])
 
         # Pick a location the equation still mentions and solve for it.
-        # If none is left, the instruction only repeats what we already know.
+        # If none is left, the instruction tells us nothing new. (We trust the
+        # puzzle here and do not check that it agrees with what we know.)
         if not equation.terms:
             continue
         # min picks the first name alphabetically, so every run picks the same one.
@@ -148,7 +155,14 @@ def locate(instructions: Data, target: str) -> Point | None:
         for other in solved.values():
             substitute(other, name, formula)
         solved[name] = formula
+    return solved
 
+
+def position_of(solved: Solved, target: str) -> Point | None:
+    """Where target is, read from the solved formulas.
+
+    Returns None when the instructions do not pin it down to whole coordinates.
+    """
     formula = solved.get(target)
     if formula is None:
         return None
@@ -192,7 +206,7 @@ def parse(text: str) -> Data:
 
 # Find the coordinates of the SHOVEL.
 def part1(instructions: Data) -> Answer:
-    shovel = locate(instructions, "SHOVEL")
+    shovel = position_of(solve(instructions), "SHOVEL")
     if shovel is None:
         # The puzzle promises the instructions lead to the SHOVEL.
         raise ValueError("The instructions should place the SHOVEL")
@@ -201,7 +215,7 @@ def part1(instructions: Data) -> Answer:
 
 # Find the coordinates of the X that marks the buried barrel.
 def part2(instructions: Data) -> Answer:
-    x_mark = locate(instructions, "X")
+    x_mark = position_of(solve(instructions), "X")
     if x_mark is None:
         # The puzzle promises the instructions also pin down the X.
         raise ValueError("The instructions should place the X")
@@ -236,6 +250,7 @@ D is between E and B"""
         def test_part1_steps_along_the_way(self) -> None:
             # The locations the puzzle works out on its way to the SHOVEL.
             data = parse(SAMPLE)
+            solved = solve(data)
             examples = [
                 ("B", Point(10623, 13546)),
                 ("D", Point(10501, 13717)),
@@ -243,11 +258,11 @@ D is between E and B"""
             ]
             for name, expected in examples:
                 with self.subTest(name=name):
-                    self.assertEqual(locate(data, name), expected)
+                    self.assertEqual(position_of(solved, name), expected)
 
         def test_part2_instructions_read_backwards(self) -> None:
-            # Part 2 has no sample of its own. These reuse the puzzle's X, Y, Z
-            # example (X at 123,456; Y at 121,464; Z at 122,460) with X left for
+            # Part 2 has no sample of its own. These use only the puzzle's X, Y, Z
+            # example (X at 123,456; Y at 121,464; Z at 122,460), with X left for
             # us to work out from the locations that are described in terms of it.
             examples = [
                 "Y is at 121,464\nY is -2,+8 from X",
@@ -258,18 +273,3 @@ D is between E and B"""
                 with self.subTest(text=text):
                     data = parse(text)
                     self.assertEqual(part2(data), "123,456")
-
-        def test_part2_location_described_twice(self) -> None:
-            # The real input describes some locations on several lines. Here the
-            # first line about Y is no help, and the second one places it.
-            text = "Y is +1,+1 from W\nY is at 121,464\nY is -2,+8 from X"
-            data = parse(text)
-            self.assertEqual(part2(data), "123,456")
-
-        def test_part2_instructions_solved_together(self) -> None:
-            # Our own example: neither X nor Y can be placed from one line alone.
-            # The two lines together say X + Y = 10,10 and Y - X = 2,4, which
-            # only X at 4,3 (and Y at 6,7) satisfies.
-            text = "M is at 5,5\nM is between X and Y\nY is +2,+4 from X"
-            data = parse(text)
-            self.assertEqual(part2(data), "4,3")

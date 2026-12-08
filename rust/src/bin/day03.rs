@@ -4,7 +4,12 @@
 //! At heart this is a geometry problem on a set of points. Rather than testing
 //! every group of four points, pick two as one side of a square and work out
 //! where the other two corners would have to be (turn the side 90 degrees),
-//! then check whether those positions hold trees.
+//! then check whether those positions hold trees. Turning a step (dx, dy) by
+//! 90 degrees gives (-dy, dx), which is a rotation matrix written out by hand.
+//! https://en.wikipedia.org/wiki/Rotation_matrix
+//!
+//! Cost: we look at pairs of trees, so twice as many trees means about four
+//! times the work. Checking every group of four would grow far faster.
 
 use aoc_2026::grid::{Cell, Grid, Vector};
 use std::error::Error;
@@ -16,9 +21,9 @@ use std::error::Error;
 type Data = Grid<bool>;
 type Answer = u128;
 
-/// The search pairs # (tree) cells with trees to the right, on the same row or below.
-/// That pair could form the first side of a square. Build the remaining corners
-/// clockwise, stopping early if a corner is outside the grid or is not a # (tree).
+/// Is there a square of trees whose first side runs from `start` along `side`?
+/// Build the remaining corners clockwise (turn the side 90 degrees), stopping
+/// early if a corner is outside the grid or is not a # (tree).
 fn forms_tree_square(grid: &Data, start: &Cell<bool>, side: Vector) -> bool {
     if side.dx == 0 && side.dy == 0 {
         return false; // A zero-length side is not a square.

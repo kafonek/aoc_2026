@@ -2,9 +2,14 @@
 //! https://adventofcode.com/2026/day/2
 //!
 //! Part 1 is a simulation on a cycle: follow the instructions one at a time on
-//! a track whose positions wrap around. Part 2 turns into a greedy algorithm,
-//! where the answer is built by always taking the best available next step.
+//! a track whose positions wrap around (modular arithmetic, like the hours on a
+//! clock). Part 2 turns into a greedy algorithm, where the answer is built by
+//! always taking the best available next step.
+//! https://en.wikipedia.org/wiki/Modular_arithmetic
 //! https://en.wikipedia.org/wiki/Greedy_algorithm
+//!
+//! Cost: part 1 takes one step per waypoint walked, so its work grows with the
+//! distance travelled. Part 2 only counts the instructions by color: one pass.
 
 use counter::Counter;
 use std::error::Error;
@@ -17,6 +22,11 @@ use strum::{EnumCount, EnumIter, EnumString, IntoEnumIterator};
 type Data = Vec<Color>;
 type Answer = u128;
 
+// The six waypoint colors in track order. Each number is the color's position
+// on the track, and `color as usize` reads that position.
+// strum's derives write the repetitive parts for us: EnumString turns "r" into
+// Color::Red when parsing, EnumIter visits the colors in order, and EnumCount
+// provides Color::COUNT (6).
 #[derive(Clone, Copy, Hash, PartialEq, Eq, EnumCount, EnumIter, EnumString)]
 enum Color {
     #[strum(serialize = "r")]
@@ -33,6 +43,7 @@ enum Color {
     Violet = 5,
 }
 
+/// How many steps forward along the track from one color to another.
 fn forward_distance(source: Color, destination: Color) -> usize {
     let start_position = source as usize;
     let end_position = destination as usize;
@@ -48,6 +59,7 @@ fn forward_distance(source: Color, destination: Color) -> usize {
 fn parse(text: &str) -> Result<Data, Box<dyn Error>> {
     let mut data = Vec::new();
     for letter in text.trim().chars() {
+        // parse() works on text, so each letter becomes a one-letter String first.
         data.push(letter.to_string().parse::<Color>()?);
     }
     Ok(data)
@@ -91,6 +103,7 @@ fn part2(program: &Data) -> Answer {
         };
 
         // Reach this color, then use its remaining instructions for full laps.
+        // usize to u128 never loses information, so `as` is safe here.
         let distance_to_color = forward_distance(current_color, color) as Answer;
         let repeat_distance = (instruction_count - 1) as Answer * Color::COUNT as Answer;
         total_distance += distance_to_color + repeat_distance;
@@ -118,12 +131,13 @@ mod tests {
     }
 
     #[test]
-    fn part1_additional_examples() {
+    fn part1_additional_examples() -> Result<(), Box<dyn Error>> {
         for (program, expected) in [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)] {
-            let data = parse(program).unwrap();
+            let data = parse(program)?;
             let answer = part1(&data);
             assert_eq!(answer, expected, "program: {program}");
         }
+        Ok(())
     }
 
     #[test]
@@ -136,15 +150,16 @@ mod tests {
     }
 
     #[test]
-    fn part2_additional_examples() {
+    fn part2_additional_examples() -> Result<(), Box<dyn Error>> {
         for (program, expected) in [
             ("vrvbvg", 33),
             ("groovyyoyo", 55),
             ("roygbvroygbvroygbv", 103),
         ] {
-            let data = parse(program).unwrap();
+            let data = parse(program)?;
             let answer = part2(&data);
             assert_eq!(answer, expected, "program: {program}");
         }
+        Ok(())
     }
 }

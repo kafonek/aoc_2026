@@ -6,6 +6,9 @@
 # like that are called partial words; a length works when every known letter
 # agrees with the known letters one, two, three... repeats further along.
 # https://en.wikipedia.org/wiki/Partial_word
+#
+# Cost: we try each length in turn and each try reads the whole barcode, so a
+# barcode twice as long can take about four times the work.
 
 from enum import Enum
 from typing import TypeAlias

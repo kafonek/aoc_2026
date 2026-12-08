@@ -105,6 +105,7 @@ impl<T> Grid<T> {
             let mut row = Vec::new();
             for (x, value) in values.into_iter().enumerate() {
                 row.push(Cell {
+                    // Grid indexes are far below i64::MAX, so `as` loses nothing.
                     point: Point {
                         x: x as i64,
                         y: y as i64,

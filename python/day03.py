@@ -4,7 +4,12 @@
 # At heart this is a geometry problem on a set of points. Rather than testing
 # every group of four points, pick two as one side of a square and work out
 # where the other two corners would have to be (turn the side 90 degrees),
-# then check whether those positions hold trees.
+# then check whether those positions hold trees. Turning a step (dx, dy) by
+# 90 degrees gives (-dy, dx), which is a rotation matrix written out by hand.
+# https://en.wikipedia.org/wiki/Rotation_matrix
+#
+# Cost: we look at pairs of trees, so twice as many trees means about four
+# times the work. Checking every group of four would grow far faster.
 
 from typing import TypeAlias
 
@@ -20,10 +25,10 @@ Answer: TypeAlias = int
 
 
 def forms_tree_square(grid: Data, start: Cell[bool], side: Vector) -> bool:
-    """The search pairs # (tree) cells with trees to the right, on the same row or below.
+    """Is there a square of trees whose first side runs from start along side?
 
-    That pair could form the first side of a square. Build the remaining corners
-    clockwise, stopping early if a corner is outside the grid or is not a # (tree).
+    Build the remaining corners clockwise (turn the side 90 degrees), stopping
+    early if a corner is outside the grid or is not a # (tree).
     """
     if side.dx == 0 and side.dy == 0:
         return False  # A zero-length side is not a square.

@@ -2,9 +2,14 @@
 # https://adventofcode.com/2026/day/2
 #
 # Part 1 is a simulation on a cycle: follow the instructions one at a time on
-# a track whose positions wrap around. Part 2 turns into a greedy algorithm,
-# where the answer is built by always taking the best available next step.
+# a track whose positions wrap around (modular arithmetic, like the hours on a
+# clock). Part 2 turns into a greedy algorithm, where the answer is built by
+# always taking the best available next step.
+# https://en.wikipedia.org/wiki/Modular_arithmetic
 # https://en.wikipedia.org/wiki/Greedy_algorithm
+#
+# Cost: part 1 takes one step per waypoint walked, so its work grows with the
+# distance travelled. Part 2 only counts the instructions by color: one pass.
 
 from collections import Counter
 from enum import IntEnum
@@ -21,6 +26,8 @@ Data: TypeAlias = list["Color"]
 Answer: TypeAlias = int
 
 
+# The six waypoint colors in track order. Each number is the color's position
+# on the track.
 class Color(IntEnum):
     RED = 0
     ORANGE = 1
@@ -29,13 +36,15 @@ class Color(IntEnum):
     BLUE = 4
     VIOLET = 5
 
-    def forward_distance_to(self, destination: "Color") -> int:
-        start_position = self.value
-        end_position = destination.value
-        if end_position > start_position:
-            return end_position - start_position
-        # Always move forward, even when asked for the current color.
-        return len(Color) - start_position + end_position
+
+def forward_distance(source: Color, destination: Color) -> int:
+    """How many steps forward along the track from one color to another."""
+    start_position = source.value
+    end_position = destination.value
+    if end_position > start_position:
+        return end_position - start_position
+    # Always move forward, even when asked for the current color.
+    return len(Color) - start_position + end_position
 
 
 COLORS_BY_LETTER = {
@@ -90,7 +99,7 @@ def part2(program: Data) -> Answer:
             continue  # Skip colors with no instructions.
 
         # Reach this color, then use its remaining instructions for full laps.
-        distance_to_color = current_color.forward_distance_to(color)
+        distance_to_color = forward_distance(current_color, color)
         repeat_distance = (instruction_count - 1) * len(Color)
         total_distance += distance_to_color + repeat_distance
         current_color = color

@@ -6,6 +6,9 @@
 //! like that are called partial words; a length works when every known letter
 //! agrees with the known letters one, two, three... repeats further along.
 //! https://en.wikipedia.org/wiki/Partial_word
+//!
+//! Cost: we try each length in turn and each try reads the whole barcode, so a
+//! barcode twice as long can take about four times the work.
 
 use std::error::Error;
 use strum::EnumString;
@@ -20,6 +23,7 @@ type Answer = u128;
 // One barcode, left to right. None marks a stripe that is too damaged to read (?).
 type Barcode = Vec<Option<Color>>;
 
+// strum's EnumString derive turns "r" into Color::Red when parsing.
 #[derive(Clone, Copy, PartialEq, Eq, EnumString)]
 enum Color {
     #[strum(serialize = "r")]
@@ -77,6 +81,7 @@ fn parse(text: &str) -> Result<Data, Box<dyn Error>> {
             if letter == '?' {
                 barcode.push(None);
             } else {
+                // parse() works on text, so the letter becomes a one-letter String first.
                 barcode.push(Some(letter.to_string().parse::<Color>()?));
             }
         }
@@ -127,7 +132,7 @@ o??v???y
     }
 
     #[test]
-    fn part1_each_barcode() {
+    fn part1_each_barcode() -> Result<(), Box<dyn Error>> {
         for (barcode, expected) in [
             ("rgbrgbrgbr", 3),
             ("?rv", 2),
@@ -136,10 +141,11 @@ o??v???y
             ("??b?????", 1),
             ("???", 1),
         ] {
-            let data = parse(barcode).unwrap();
+            let data = parse(barcode)?;
             let answer = part1(&data);
             assert_eq!(answer, expected, "barcode: {barcode}");
         }
+        Ok(())
     }
 
     #[test]
