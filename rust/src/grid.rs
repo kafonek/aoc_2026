@@ -26,7 +26,7 @@ impl Point {
 
 // A step from one point to another (dx, dy). Shift a Point by it to find a
 // new Point, or rotate it by 90 degrees to turn and face a new direction.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Vector {
     pub dx: i64,
     pub dy: i64,
@@ -64,13 +64,14 @@ impl Vector {
 }
 
 // One square of the grid: where it is (point) and what it holds (value).
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Cell<T> {
     pub point: Point,
     pub value: T,
 }
 
 // A rectangle of cells, stored row by row and looked up by Point.
+#[derive(Clone)]
 pub struct Grid<T> {
     rows: Vec<Vec<Cell<T>>>,
 }
@@ -127,6 +128,13 @@ impl<T> Grid<T> {
         let x = usize::try_from(point.x).ok()?;
         let y = usize::try_from(point.y).ok()?;
         self.rows.get(y)?.get(x)
+    }
+
+    /// Like get, but the cell can be changed through the borrow.
+    pub fn get_mut(&mut self, point: Point) -> Option<&mut Cell<T>> {
+        let x = usize::try_from(point.x).ok()?;
+        let y = usize::try_from(point.y).ok()?;
+        self.rows.get_mut(y)?.get_mut(x)
     }
 
     /// Borrow a whole row, or return None when the row is outside the grid.
