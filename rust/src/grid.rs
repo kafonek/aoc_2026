@@ -9,7 +9,7 @@
 //! Coordinates use x to the right and y downward.
 
 // A coordinate in the grid (a Cell holds a Point plus a value).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Point {
     pub x: i64,
     pub y: i64,
@@ -21,6 +21,11 @@ impl Point {
             x: self.x + vector.dx,
             y: self.y + vector.dy,
         }
+    }
+
+    /// The four points one step up, down, left and right of this one.
+    pub fn neighbors(self) -> [Self; 4] {
+        [(0, -1), (0, 1), (-1, 0), (1, 0)].map(|(dx, dy)| self.shifted_by(Vector { dx, dy }))
     }
 }
 
